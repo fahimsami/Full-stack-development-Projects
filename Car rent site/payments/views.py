@@ -1,3 +1,4 @@
+import logging
 from uuid import uuid4
 
 from django.contrib import messages
@@ -15,6 +16,7 @@ from . import sslcommerz
 from .models import Payment
 from .services import PaymentValidationError, abandon_payment, confirm_payment
 
+logger = logging.getLogger(__name__)
 VALID_STATUSES = ("VALID", "VALIDATED")
 
 
@@ -59,9 +61,10 @@ def payment_success(request):
     try:
         confirm_payment(tran_id, val_id)
     except PaymentValidationError:
-        pass
+        logger.warning("Success callback for %s failed validation", tran_id)
     except sslcommerz.GatewayError:
-        pass  # payment stays "initiated"; the IPN may still settle it
+        # payment stays "initiated"; the IPN may still settle it
+        logger.warning("Success callback for %s: gateway error during validation", tran_id)
     return _result(payment)
 
 
@@ -91,8 +94,9 @@ def payment_ipn(request):
     try:
         confirm_payment(tran_id, val_id)
     except PaymentValidationError:
-        pass
+        logger.warning("IPN for %s failed validation", tran_id)
     except sslcommerz.GatewayError:
+        logger.warning("IPN for %s: gateway error during validation", tran_id)
         return HttpResponse("Try again", status=503)
     return HttpResponse("OK")
 

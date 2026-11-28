@@ -406,3 +406,77 @@ def test_result_owner_only(client, user, car):
     client.force_login(other)
     assert client.get(reverse("payment_result", args=[p.tran_id])).status_code == 404
     assert client.get(reverse("payment_result", args=["nope"])).status_code == 404
+
+
+# ---- review fixes ----
+
+def test_gateway_error_on_success_is_logged(client, user, car, caplog):
+    p = make_payment(make_booking(user, car))
+    with patch("payments.sslcommerz.requests.get", side_effect=requests.Timeout("secret qwerty")):
+        with caplog.at_level("WARNING", logger="payments"):
+            callback(client, "payment_success", p)
+    assert p.tran_id in caplog.text and "gateway error" in caplog.text
+    assert "qwerty" not in caplog.text
+
+
+def test_invalid_validation_is_logged(client, user, car, caplog):
+    p = make_payment(make_booking(user, car))
+    with mock_get(valid_response(p, amount="1.00")), caplog.at_level("WARNING", logger="payments"):
+        callback(client, "payment_success", p)
+    assert p.tran_id in caplog.text
+
+
+def test_ipn_gateway_error_returns_503_and_logs(client, user, car, caplog):
+    b = make_booking(user, car)
+    p = make_payment(b)
+    with patch("payments.sslcommerz.requests.get", side_effect=requests.ConnectionError("x")):
+        with caplog.at_level("WARNING", logger="payments"):
+            r = callback(client, "payment_ipn", p, status="VALID")
+    assert r.status_code == 503 and p.tran_id in caplog.text
+    p.refresh_from_db(); b.refresh_from_db()
+    assert p.status == Payment.INITIATED and b.status == Booking.PENDING_PAYMENT
+
+
+def test_success_after_cancel_reconfirms_when_slot_free(client, user, car, django_capture_on_commit_callbacks):
+    b = make_booking(user, car)
+    p = make_payment(b)
+    client.post(reverse("payment_cancel"), {"tran_id": p.tran_id})
+    b.refresh_from_db()
+    assert b.status == Booking.CANCELLED
+    with mock_get(valid_response(p)), django_capture_on_commit_callbacks(execute=True):
+        callback(client, "payment_success", p)
+    b.refresh_from_db(); p.refresh_from_db()
+    assert b.status == Booking.CONFIRMED and p.status == Payment.PAID
+    assert len(mail.outbox) == 1
+
+
+def test_success_after_cancel_needs_refund_when_slot_taken(client, user, car):
+    b = make_booking(user, car)
+    p = make_payment(b)
+    client.post(reverse("payment_cancel"), {"tran_id": p.tran_id})
+    other = get_user_model().objects.create_user(username="u2", password="pw12345!")
+    make_booking(other, car, start=b.start, end=b.end, status=Booking.CONFIRMED, hold_expires_at=None)
+    with mock_get(valid_response(p)):
+        callback(client, "payment_success", p)
+    b.refresh_from_db()
+    assert b.status == Booking.NEEDS_REFUND
+
+
+def test_late_confirm_locks_car_row(user, car):
+    b = make_booking(user, car, status=Booking.EXPIRED)
+    p = make_payment(b)
+    with patch("payments.services.Car.objects.select_for_update") as sfu:
+        sfu.return_value.get.return_value = car
+        with mock_get(valid_response(p)):
+            confirm_payment(p.tran_id, "V1")
+    sfu.return_value.get.assert_called_once_with(pk=car.pk)
+
+
+def test_double_payment_on_confirmed_booking_warns(user, car, caplog):
+    b = make_booking(user, car, status=Booking.CONFIRMED)
+    p = make_payment(b, tran_id="BK-second")
+    with mock_get(valid_response(p)), caplog.at_level("WARNING", logger="payments"):
+        confirm_payment(p.tran_id, "V2")
+    assert b.code in caplog.text and "BK-second" in caplog.text
+    b.refresh_from_db()
+    assert b.status == Booking.CONFIRMED

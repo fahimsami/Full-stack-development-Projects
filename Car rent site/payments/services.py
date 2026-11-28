@@ -1,3 +1,4 @@
+import logging
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
@@ -6,9 +7,12 @@ from django.utils import timezone
 from bookings.availability import is_available
 from bookings.emails import send_confirmation
 from bookings.models import Booking
+from cars.models import Car
 
 from . import sslcommerz
 from .models import Payment
+
+logger = logging.getLogger(__name__)
 
 
 class PaymentValidationError(Exception):
@@ -42,6 +46,9 @@ def confirm_payment(tran_id, val_id) -> Booking:
             payment.raw = data
             payment.save(update_fields=["status", "raw"])
             failed = True
+            logger.warning(
+                "Payment %s failed validation (gateway status=%s)", tran_id, data.get("status")
+            )
         else:
             payment.status = Payment.PAID
             payment.val_id = val_id
@@ -49,6 +56,8 @@ def confirm_payment(tran_id, val_id) -> Booking:
             payment.raw = data
             payment.save(update_fields=["status", "val_id", "paid_at", "raw"])
 
+            # Same lock create_hold takes, so a late confirm cannot double-book.
+            Car.objects.select_for_update().get(pk=booking.car_id)
             if booking.status in (Booking.PENDING_PAYMENT, Booking.EXPIRED, Booking.CANCELLED):
                 hold_live = (
                     booking.status == Booking.PENDING_PAYMENT
@@ -63,6 +72,11 @@ def confirm_payment(tran_id, val_id) -> Booking:
                 else:
                     booking.status = Booking.NEEDS_REFUND
                 booking.save(update_fields=["status"])
+            else:
+                logger.warning(
+                    "Payment %s paid for booking %s already in status %s; may need a refund",
+                    tran_id, booking.code, booking.status,
+                )
     if failed:
         raise PaymentValidationError("Payment could not be validated.")
     return booking
