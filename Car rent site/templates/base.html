@@ -4,31 +4,168 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}{{ site.business_name }}{% endblock %}</title>
+  <script>
+    // Apply the saved theme before the page paints, so there is no flash.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('theme'); } catch (e) {}
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      if (t === 'dark') document.documentElement.classList.add('dark');
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: 'class' };</script>
+  <style>
+    /* Primary buttons: gradient with a soft glow and lift on hover. */
+    a.bg-indigo-600, button.bg-indigo-600 {
+      background-image: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      box-shadow: 0 6px 18px -6px rgba(99, 102, 241, .6);
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    }
+    a.bg-indigo-600:hover, button.bg-indigo-600:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 0 10px 24px -8px rgba(99, 102, 241, .75);
+    }
+    a.bg-green-600, button.bg-green-600 {
+      background-image: linear-gradient(135deg, #22c55e 0%, #059669 100%);
+      box-shadow: 0 6px 18px -6px rgba(16, 185, 129, .55);
+      transition: transform .15s ease, filter .15s ease;
+    }
+    a.bg-green-600:hover, button.bg-green-600:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    /* Menu panel animation. */
+    #nav-menu { transform-origin: top right; }
+    #nav-menu[data-open="false"] { opacity: 0; transform: translateY(-6px) scale(.97); visibility: hidden; transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s; }
+    #nav-menu[data-open="true"] { opacity: 1; transform: none; visibility: visible; transition: opacity .18s ease, transform .18s ease; }
+    #nav-toggle .bar { transition: transform .2s ease, opacity .2s ease; transform-origin: center; }
+    #nav-toggle[aria-expanded="true"] .bar1 { transform: translateY(6px) rotate(45deg); }
+    #nav-toggle[aria-expanded="true"] .bar2 { opacity: 0; }
+    #nav-toggle[aria-expanded="true"] .bar3 { transform: translateY(-6px) rotate(-45deg); }
+
+    /* Dark theme: remap the light colour classes used across all pages. */
+    html.dark { color-scheme: dark; }
+    html.dark body { background-color: #0b1120; color: #e2e8f0; }
+    html.dark .bg-white { background-color: #111827; }
+    html.dark .bg-slate-50 { background-color: #0b1120; }
+    html.dark .bg-slate-100, html.dark .hover\:bg-slate-100:hover { background-color: #1e293b; }
+    html.dark .bg-slate-200 { background-color: #334155; }
+    html.dark .border-slate-200 { border-color: #1f2937; }
+    html.dark .border-slate-300 { border-color: #334155; }
+    html.dark .text-slate-900, html.dark .text-slate-800 { color: #f1f5f9; }
+    html.dark .text-slate-700 { color: #cbd5e1; }
+    html.dark .text-slate-600 { color: #a5b4c8; }
+    html.dark .text-slate-500 { color: #8193a8; }
+    html.dark .text-indigo-600 { color: #a5b4fc; }
+    html.dark .hover\:text-indigo-600:hover { color: #c7d2fe; }
+    html.dark .bg-red-50 { background-color: rgba(239, 68, 68, .12); }
+    html.dark .bg-green-50 { background-color: rgba(34, 197, 94, .12); }
+    html.dark .bg-amber-50, html.dark .bg-yellow-50 { background-color: rgba(245, 158, 11, .12); }
+    html.dark .bg-blue-50 { background-color: rgba(59, 130, 246, .12); }
+    html.dark .bg-red-100 { background-color: rgba(239, 68, 68, .2); }
+    html.dark .bg-green-100 { background-color: rgba(34, 197, 94, .2); }
+    html.dark .bg-amber-100 { background-color: rgba(245, 158, 11, .2); }
+    html.dark .bg-blue-100 { background-color: rgba(59, 130, 246, .2); }
+    html.dark .border-red-200, html.dark .border-red-300 { border-color: rgba(239, 68, 68, .35); }
+    html.dark .border-green-200 { border-color: rgba(34, 197, 94, .35); }
+    html.dark .border-amber-200, html.dark .border-amber-300, html.dark .border-yellow-300 { border-color: rgba(245, 158, 11, .35); }
+    html.dark .border-blue-200 { border-color: rgba(59, 130, 246, .35); }
+    html.dark .text-red-800, html.dark .text-red-700, html.dark .text-red-600 { color: #fca5a5; }
+    html.dark .text-green-800, html.dark .text-green-700 { color: #86efac; }
+    html.dark .text-amber-800, html.dark .text-amber-700, html.dark .text-yellow-900 { color: #fcd34d; }
+    html.dark .text-blue-800 { color: #93c5fd; }
+    html.dark .hover\:bg-red-50:hover { background-color: rgba(239, 68, 68, .15); }
+    @media (min-width: 768px) { html.dark .md\:bg-transparent { background-color: transparent; } }
+    html.dark input:not([type=checkbox]):not([type=radio]):not([type=file]), html.dark select, html.dark textarea {
+      background-color: #0f172a; color: #f1f5f9; border-color: #334155;
+    }
+    html.dark input::placeholder, html.dark textarea::placeholder { color: #64748b; }
+    html.dark .shadow-sm { box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+
+    /* FullCalendar colours in dark mode. */
+    html.dark .fc {
+      --fc-border-color: #1f2937;
+      --fc-page-bg-color: #111827;
+      --fc-neutral-bg-color: #1e293b;
+      --fc-list-event-hover-bg-color: #1e293b;
+      --fc-today-bg-color: rgba(99, 102, 241, .15);
+      --fc-button-bg-color: #4f46e5;
+      --fc-button-border-color: #4f46e5;
+      --fc-button-hover-bg-color: #6366f1;
+      --fc-button-hover-border-color: #6366f1;
+      --fc-button-active-bg-color: #4338ca;
+      --fc-button-active-border-color: #4338ca;
+    }
+    html.dark .fc a { color: #cbd5e1; }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased">
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <nav class="relative max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="{% url 'home' %}" class="text-lg font-bold text-indigo-600">{{ site.business_name }}</a>
-      <button type="button" id="nav-toggle" class="md:hidden p-2 rounded-md text-slate-600 hover:bg-slate-100" aria-label="Toggle menu">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <div id="nav-menu" class="hidden md:flex absolute md:static top-full left-0 right-0 bg-white md:bg-transparent border-b md:border-0 border-slate-200 flex-col md:flex-row md:items-center gap-1 md:gap-6 px-4 py-3 md:p-0">
-        {% block nav_links %}
-        <a href="{% url 'home' %}#cars" class="py-1 text-slate-600 hover:text-indigo-600">Cars</a>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased transition-colors">
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur">
+    <nav class="relative max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <a href="{% url 'home' %}" class="flex items-center gap-2 group">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/30 group-hover:scale-105 transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l1.5-4.5A2 2 0 018.4 7h7.2a2 2 0 011.9 1.5L19 13M5 13h14M5 13v4a1 1 0 001 1h1a1 1 0 001-1v-1h8v1a1 1 0 001 1h1a1 1 0 001-1v-4M7.5 15.5h.01M16.5 15.5h.01"/></svg>
+        </span>
+        <span class="text-lg font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 dark:from-indigo-300 dark:to-violet-300 bg-clip-text text-transparent">{{ site.business_name }}</span>
+      </a>
+
+      <div class="flex items-center gap-2">
+        <a href="{% url 'home' %}#cars" class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cars</a>
+        {% if user.is_staff %}<a href="{% url 'dash_home' %}" class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Dashboard</a>{% endif %}
+
+        <button type="button" id="theme-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Switch between light and dark theme" title="Light / dark theme">
+          <svg class="h-5 w-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+          <svg class="h-5 w-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        </button>
+
+        <button type="button" id="nav-toggle" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-white shadow-md shadow-indigo-500/30 hover:brightness-110 transition" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path class="bar bar1" stroke-linecap="round" d="M4 6h16"/>
+            <path class="bar bar2" stroke-linecap="round" d="M4 12h16"/>
+            <path class="bar bar3" stroke-linecap="round" d="M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="nav-menu" data-open="false" class="absolute right-4 top-full mt-2 w-72 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-2xl shadow-slate-900/10 dark:shadow-black/50 overflow-hidden">
         {% if user.is_authenticated %}
-        {% if user.is_staff %}<a href="{% url 'dash_home' %}" class="py-1 font-medium text-indigo-600 hover:underline">Dashboard</a>{% endif %}
-        <a href="{% url 'my_bookings' %}" class="py-1 text-slate-600 hover:text-indigo-600">My bookings</a>
-        <span class="py-1 text-slate-800 font-medium">{{ user.first_name|default:user.username }}</span>
-        <form method="post" action="{% url 'logout' %}" class="m-0">
-          {% csrf_token %}
-          <button type="submit" class="py-1 text-slate-600 hover:text-indigo-600">Logout</button>
-        </form>
+        <div class="px-5 py-4 bg-gradient-to-br from-indigo-500 to-violet-500 text-white flex items-center gap-3">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/20 text-lg font-bold">{{ user.first_name|default:user.username|first|upper }}</span>
+          <div class="min-w-0">
+            <p class="text-xs text-white/80">Signed in as</p>
+            <p class="font-semibold truncate">{{ user.first_name|default:user.username }}</p>
+          </div>
+        </div>
+        <div class="p-2">
+          <a href="{% url 'home' %}#cars" class="menu-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">🚗</span> Browse cars</a>
+          <a href="{% url 'my_bookings' %}" class="menu-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/15">📅</span> My bookings</a>
+          {% if user.is_staff %}
+          <a href="{% url 'dash_home' %}" class="menu-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15">⚙️</span> Dashboard</a>
+          {% endif %}
+          <form method="post" action="{% url 'logout' %}" class="m-0 mt-1 pt-1 border-t border-slate-200 dark:border-slate-800">
+            {% csrf_token %}
+            <button type="submit" class="menu-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-red-600 hover:bg-red-50 transition">
+              <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 dark:bg-red-500/15">↩</span> Log out</button>
+          </form>
+        </div>
         {% else %}
-        <a href="{% url 'login' %}" class="py-1 text-slate-600 hover:text-indigo-600">Login</a>
-        <a href="{% url 'signup' %}" class="py-1 text-indigo-600 font-medium hover:underline">Sign up</a>
+        <div class="p-5">
+          <p class="text-base font-bold text-slate-900">Welcome! 👋</p>
+          <p class="mt-1 text-sm text-slate-500">Log in or create a free account to book a car and track your trips.</p>
+          <div class="mt-4 space-y-2">
+            <a href="{% url 'login' %}" class="menu-item flex items-center justify-center gap-2 w-full rounded-xl bg-indigo-600 px-4 py-3 font-semibold text-white">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+              Log in</a>
+            <a href="{% url 'signup' %}" class="menu-item flex items-center justify-center gap-2 w-full rounded-xl border-2 border-indigo-500/60 px-4 py-2.5 font-semibold text-indigo-600 dark:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM19 8v6M22 11h-6"/></svg>
+              Sign up — it's free</a>
+          </div>
+          <a href="{% url 'home' %}#cars" class="menu-item mt-3 flex items-center justify-center gap-2 text-sm text-slate-500 hover:text-indigo-600 transition">🚗 Just browsing? See our cars</a>
+        </div>
         {% endif %}
-        {% endblock %}
       </div>
     </nav>
   </header>
@@ -45,7 +182,7 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="bg-slate-900 text-slate-300 mt-8">
+  <footer class="bg-slate-900 dark:bg-black/40 text-slate-300 mt-8">
     <div class="max-w-6xl mx-auto px-4 py-8 grid gap-4 sm:grid-cols-2 text-sm">
       <div>
         <p class="text-white font-semibold text-base">{{ site.business_name }}</p>
@@ -60,9 +197,34 @@
   </footer>
 
   <script>
-    document.getElementById('nav-toggle').addEventListener('click', function () {
-      document.getElementById('nav-menu').classList.toggle('hidden');
-    });
+    (function () {
+      var root = document.documentElement;
+      document.getElementById('theme-toggle').addEventListener('click', function () {
+        var dark = root.classList.toggle('dark');
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+      });
+
+      var toggle = document.getElementById('nav-toggle');
+      var menu = document.getElementById('nav-menu');
+      function setOpen(open) {
+        menu.dataset.open = open ? 'true' : 'false';
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      }
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        setOpen(menu.dataset.open !== 'true');
+      });
+      document.addEventListener('click', function (e) {
+        if (menu.dataset.open === 'true' && !menu.contains(e.target)) setOpen(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && menu.dataset.open === 'true') { setOpen(false); toggle.focus(); }
+      });
+      menu.querySelectorAll('a.menu-item').forEach(function (a) {
+        a.addEventListener('click', function () { setOpen(false); });
+      });
+    })();
   </script>
   {% block extra_js %}{% endblock %}
 </body>
