@@ -63,7 +63,7 @@ def booking_create(request, slug):
         except SlotUnavailable:
             form.add_error(None, "This car is not available for that time")
         else:
-            return redirect(f"/payments/start/{booking.pk}/")
+            return redirect("payment_start", booking_id=booking.pk)
     return render(request, "cars/detail.html", {
         "car": car, "images": car.images.all(), "form": form,
     })

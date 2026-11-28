@@ -91,7 +91,7 @@ def test_valid_post_creates_pending_booking(logged, car, user):
     r = logged.post(reverse("booking_create", args=[car.slug]), payload(), follow=False)
     b = Booking.objects.get()
     assert r.status_code == 302
-    assert r["Location"] == f"/payments/start/{b.pk}/"
+    assert r["Location"] == reverse("payment_start", args=[b.pk])
     assert b.status == Booking.PENDING_PAYMENT
     assert b.customer == user
     assert b.rent == Decimal("2500.00")
@@ -192,7 +192,7 @@ def test_complete_payment_link_only_for_live_hold(client, car, user):
     live = make_booking(user, car, status=Booking.PENDING_PAYMENT,
                         hold_expires_at=timezone.now() + timedelta(minutes=10))
     client.force_login(user)
-    assert f"/payments/start/{live.pk}/" in client.get(reverse("my_bookings")).content.decode()
+    assert reverse("payment_start", args=[live.pk]) in client.get(reverse("my_bookings")).content.decode()
     live.hold_expires_at = timezone.now() - timedelta(minutes=1)
     live.save()
     assert "Complete payment" not in client.get(reverse("my_bookings")).content.decode()

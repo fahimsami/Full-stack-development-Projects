@@ -35,7 +35,7 @@
       </tbody>
     </table>
     {% if booking.status == 'pending_payment' and booking.hold_expires_at and booking.hold_expires_at > now %}
-    <a href="/payments/start/{{ booking.pk }}/" class="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Complete payment</a>
+    <a href="{% url 'payment_start' booking.pk %}" class="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Complete payment</a>
     {% endif %}
   </div>
 </div>

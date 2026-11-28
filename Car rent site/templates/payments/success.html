@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Payment received - {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-lg rounded-xl border border-slate-200 bg-white p-6 text-center">
+  {% if booking.status == 'confirmed' %}
+  <h1 class="text-2xl font-extrabold text-green-700">Booking confirmed</h1>
+  <p class="mt-2 text-slate-600">We received your advance of {{ payment.amount|taka }} for {{ booking.code }} ({{ booking.car.name }}). The remaining {{ booking.due_later|taka }} is payable on the day.</p>
+  {% else %}
+  <h1 class="text-2xl font-extrabold text-amber-700">Payment received, booking needs attention</h1>
+  <p class="mt-2 text-slate-600">We received your payment of {{ payment.amount|taka }} for {{ booking.code }}, but the car is no longer available for that time. We will contact you to arrange a refund{% if site.phone %} or call us on {{ site.phone }}{% endif %}.</p>
+  {% endif %}
+  <a href="{% url 'booking_detail' booking.pk %}" class="mt-5 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">View booking</a>
+</div>
+{% endblock %}
