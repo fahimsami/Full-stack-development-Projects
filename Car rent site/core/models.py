@@ -36,6 +36,14 @@ class SiteSettings(models.Model):
         self.pk = 1
         super().save(*args, **kwargs)
 
+    @property
+    def whatsapp_link(self):
+        """Digits-only number for wa.me links; local 01... numbers get 88 prefixed."""
+        digits = "".join(ch for ch in self.whatsapp if ch.isdigit())
+        if digits.startswith("01"):
+            digits = "88" + digits
+        return digits
+
     @classmethod
     def load(cls):
         obj, _ = cls.objects.get_or_create(pk=1)

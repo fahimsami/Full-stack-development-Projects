@@ -6,7 +6,7 @@
   <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">{% if site.about %}{{ site.about }}{% else %}Rent a car for the hours or days you need, with or without a driver.{% endif %}</p>
   <div class="mt-6 flex flex-wrap justify-center gap-3">
     <a href="#cars" class="px-5 py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700">Browse cars</a>
-    {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp|cut:'+'|cut:' '|cut:'-' }}" class="px-5 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700">WhatsApp us</a>{% endif %}
+    {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp_link }}" class="px-5 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700">WhatsApp us</a>{% endif %}
   </div>
 </section>
 
@@ -33,6 +33,6 @@
 <section class="py-8 text-center">
   <h2 class="text-2xl font-bold text-slate-900">Questions?</h2>
   <p class="mt-2 text-slate-600">{% if site.phone %}Call us on {{ site.phone }}{% else %}Get in touch with us{% endif %}{% if site.whatsapp %} or message us on WhatsApp{% endif %}.</p>
-  {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp|cut:'+'|cut:' '|cut:'-' }}" class="inline-block mt-4 px-5 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700">Chat on WhatsApp</a>{% endif %}
+  {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp_link }}" class="inline-block mt-4 px-5 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700">Chat on WhatsApp</a>{% endif %}
 </section>
 {% endblock %}
