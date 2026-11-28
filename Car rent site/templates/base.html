@@ -17,7 +17,16 @@
         {% block nav_links %}
         <a href="{% url 'home' %}#cars" class="py-1 text-slate-600 hover:text-indigo-600">Cars</a>
         <a href="#" class="py-1 text-slate-600 hover:text-indigo-600">My bookings</a>
-        <a href="#" class="py-1 text-slate-600 hover:text-indigo-600">Login</a>
+        {% if user.is_authenticated %}
+        <span class="py-1 text-slate-800 font-medium">{{ user.first_name|default:user.username }}</span>
+        <form method="post" action="{% url 'logout' %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="py-1 text-slate-600 hover:text-indigo-600">Logout</button>
+        </form>
+        {% else %}
+        <a href="{% url 'login' %}" class="py-1 text-slate-600 hover:text-indigo-600">Login</a>
+        <a href="{% url 'signup' %}" class="py-1 text-indigo-600 font-medium hover:underline">Sign up</a>
+        {% endif %}
         {% endblock %}
       </div>
     </nav>

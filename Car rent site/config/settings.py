@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "core",
     "cars",
     "bookings",
+    "accounts",
 ]
 
 MIDDLEWARE = [
