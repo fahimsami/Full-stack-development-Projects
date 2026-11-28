@@ -20,6 +20,13 @@ def dt(day, hour, minute=0):
     return datetime(2030, 1, day, hour, minute, tzinfo=TZ)
 
 
+@pytest.fixture(autouse=True)
+def buffer_one_hour(db):
+    site = SiteSettings.load()
+    site.buffer_hours = 1
+    site.save()
+
+
 @pytest.fixture
 def car(db):
     return Car.objects.create(
@@ -124,3 +131,13 @@ def test_create_hold_twice_second_raises(car, user):
     with pytest.raises(SlotUnavailable):
         create_hold(customer=user, car=car, start=dt(3, 9), end=dt(3, 13),
                     form_data=data, quote=q)
+
+
+def test_leading_edge_exactly_at_buffer_is_available(car, user):
+    make_booking(car, user, dt(1, 12), dt(1, 14))
+    assert is_available(car, dt(1, 8), dt(1, 11))
+    assert not is_available(car, dt(1, 8), dt(1, 11, 1))
+
+
+def test_code_on_unsaved_booking():
+    assert Booking().code == "BK------"

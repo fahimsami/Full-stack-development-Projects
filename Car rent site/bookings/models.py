@@ -43,6 +43,8 @@ class Booking(models.Model):
 
     @property
     def code(self) -> str:
+        if self.pk is None:
+            return "BK------"
         return f"BK{self.pk:06d}"
 
     def __str__(self):

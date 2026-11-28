@@ -20,18 +20,25 @@ def expire_stale_holds() -> int:
     ).update(status=Booking.EXPIRED)
 
 
-def busy_periods(car, window_start=None, window_end=None):
-    """Padded busy intervals [start - buffer, end + buffer) as (start, end, label)."""
-    expire_stale_holds()
-    buffer = timedelta(hours=SiteSettings.load().buffer_hours)
-    now = timezone.now()
-    periods = []
+def _buffer() -> timedelta:
+    return timedelta(hours=SiteSettings.load().buffer_hours)
 
-    bookings = Booking.objects.filter(car=car).filter(
+
+def _blocking_bookings(car, now):
+    """Bookings that currently block a slot: confirmed, or a live payment hold."""
+    return Booking.objects.filter(car=car).filter(
         Q(status=Booking.CONFIRMED)
         | Q(status=Booking.PENDING_PAYMENT, hold_expires_at__gt=now)
     )
-    for b in bookings:
+
+
+def busy_periods(car, window_start=None, window_end=None):
+    """Padded busy intervals [start - buffer, end + buffer) as (start, end, label)."""
+    expire_stale_holds()
+    buffer = _buffer()
+    periods = []
+
+    for b in _blocking_bookings(car, timezone.now()):
         periods.append((b.start - buffer, b.end + buffer, "Booked"))
 
     blocked = BlockedPeriod.objects.filter(Q(car=car) | Q(car__isnull=True))
@@ -50,14 +57,10 @@ def busy_periods(car, window_start=None, window_end=None):
 
 def is_available(car, start, end, exclude_booking_id=None) -> bool:
     expire_stale_holds()
-    buffer = timedelta(hours=SiteSettings.load().buffer_hours)
-    now = timezone.now()
+    buffer = _buffer()
 
-    bookings = Booking.objects.filter(
-        car=car, start__lt=end + buffer, end__gt=start - buffer
-    ).filter(
-        Q(status=Booking.CONFIRMED)
-        | Q(status=Booking.PENDING_PAYMENT, hold_expires_at__gt=now)
+    bookings = _blocking_bookings(car, timezone.now()).filter(
+        start__lt=end + buffer, end__gt=start - buffer
     )
     if exclude_booking_id is not None:
         bookings = bookings.exclude(pk=exclude_booking_id)
