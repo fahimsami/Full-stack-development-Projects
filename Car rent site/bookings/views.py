@@ -76,7 +76,7 @@ def car_url(car):
 @login_required
 def my_bookings(request):
     expire_stale_holds()
-    bookings = Booking.objects.filter(customer=request.user).select_related("car")
+    bookings = Booking.objects.filter(customer=request.user).select_related("car").prefetch_related("payments")
     return render(request, "bookings/my_bookings.html", {
         "bookings": bookings, "now": timezone.now(),
     })
@@ -89,5 +89,5 @@ def booking_detail(request, pk):
         Booking.objects.select_related("car"), pk=pk, customer=request.user
     )
     return render(request, "bookings/booking_detail.html", {
-        "booking": booking, "now": timezone.now(),
+        "booking": booking, "now": timezone.now(), "payments": booking.payments.all(),
     })

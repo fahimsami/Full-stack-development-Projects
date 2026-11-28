@@ -91,7 +91,9 @@ def test_busy_json_booked_and_unavailable_without_customer_data(client):
     assert {e["title"] for e in data} == {"Booked", "Unavailable"}
     booked = next(e for e in data if e["title"] == "Booked")
     assert booked["color"] == "#ef4444"
-    assert booked["start"].endswith("+06:00")
+    # naive Dhaka wall-clock times (buffer of 1h around the 09:00-17:00 booking)
+    assert booked["start"] == "2030-01-05T08:00:00"
+    assert booked["end"] == "2030-01-05T18:00:00"
     assert next(e for e in data if e["title"] == "Unavailable")["color"] == "#9ca3af"
     body = resp.content.decode()
     for secret in ("Karim", "Rahman", "secretname", "Secret Street", "Private repair"):

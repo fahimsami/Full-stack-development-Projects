@@ -1,9 +1,10 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Count, Q, Sum
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -45,6 +46,9 @@ def dash_home(request):
         "pending_count": Booking.objects.filter(status=Booking.PENDING_PAYMENT).count(),
         "advance_month": advance_month,
         "refunds": Booking.objects.filter(status=Booking.NEEDS_REFUND).select_related("car", "customer"),
+        "double_paid": Booking.objects.annotate(
+            paid_count=Count("payments", filter=Q(payments__status=Payment.PAID))
+        ).filter(paid_count__gt=1).select_related("car", "customer"),
         "month_label": local.strftime("%B %Y"),
     })
 
@@ -54,6 +58,10 @@ def dash_home(request):
 @staff_only
 def dash_cars(request):
     return render(request, "dashboard/cars.html", {"nav": "cars", "cars": Car.objects.all()})
+
+
+def _photo_storage_missing():
+    return not settings.DEBUG and not settings.AWS_STORAGE_BUCKET_NAME
 
 
 def _save_car(form):
@@ -70,7 +78,9 @@ def dash_car_add(request):
         car = _save_car(form)
         messages.success(request, f"{car.name} was added.")
         return redirect("dash_car_edit", pk=car.pk)
-    return render(request, "dashboard/car_form.html", {"nav": "cars", "form": form, "car": None})
+    return render(request, "dashboard/car_form.html", {"nav": "cars", "form": form, "car": None,
+        "storage_warning": _photo_storage_missing(),
+    })
 
 
 @staff_only
@@ -83,6 +93,7 @@ def dash_car_edit(request, pk):
         return redirect("dash_car_edit", pk=car.pk)
     return render(request, "dashboard/car_form.html", {
         "nav": "cars", "form": form, "car": car, "images": car.images.all(),
+        "storage_warning": _photo_storage_missing(),
     })
 
 

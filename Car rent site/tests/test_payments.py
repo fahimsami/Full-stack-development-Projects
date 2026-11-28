@@ -480,3 +480,44 @@ def test_double_payment_on_confirmed_booking_warns(user, car, caplog):
     assert b.code in caplog.text and "BK-second" in caplog.text
     b.refresh_from_db()
     assert b.status == Booking.CONFIRMED
+
+
+def test_start_refuses_when_already_paid(logged, user, car):
+    b = make_booking(user, car)
+    make_payment(b, status=Payment.PAID)
+    with patch("payments.views.sslcommerz.init_session") as init:
+        r = logged.get(reverse("payment_start", args=[b.pk]), follow=True)
+    init.assert_not_called()
+    assert r.redirect_chain[-1][0] == reverse("booking_detail", args=[b.pk])
+    assert "already been paid" in r.content.decode()
+    assert Payment.objects.filter(booking=b).count() == 1
+
+
+def test_start_refuses_tiny_advance(logged, user, car):
+    b = make_booking(user, car, advance=Decimal("5"))
+    with patch("payments.views.sslcommerz.init_session") as init:
+        r = logged.get(reverse("payment_start", args=[b.pk]), follow=True)
+    init.assert_not_called()
+    assert r.redirect_chain[-1][0] == reverse("booking_detail", args=[b.pk])
+    assert "too small for online payment" in r.content.decode()
+    assert Payment.objects.count() == 0
+
+
+def test_customer_pages_show_paid_amount_and_receipt(logged, user, car):
+    b = make_booking(user, car, status=Booking.NEEDS_REFUND, hold_expires_at=None)
+    Payment.objects.create(
+        booking=b, tran_id="BK-RECEIPT-1", amount=Decimal("750"), status=Payment.PAID,
+        paid_at=timezone.now(),
+    )
+    assert b.amount_paid == Decimal("750")
+    listing = logged.get(reverse("my_bookings")).content.decode()
+    assert "Paid so far" in listing and "750" in listing
+    detail = logged.get(reverse("booking_detail", args=[b.pk])).content.decode()
+    assert "BK-RECEIPT-1" in detail and "Paid so far" in detail and "Paid" in detail
+    assert "Needs refund" in detail
+
+
+def test_amount_paid_zero_without_paid_payments(user, car):
+    b = make_booking(user, car)
+    make_payment(b, status=Payment.FAILED)
+    assert b.amount_paid == Decimal("0")

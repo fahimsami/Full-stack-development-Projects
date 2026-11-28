@@ -10,7 +10,7 @@ services:
     runtime: python
     plan: free
     buildCommand: bash build.sh
-    startCommand: gunicorn config.wsgi:application
+    startCommand: gunicorn config.wsgi:application --workers 2 --threads 4 --timeout 60
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.0
@@ -24,8 +24,6 @@ services:
         value: "False"
       - key: ALLOWED_HOSTS
         value: ".onrender.com"
-      - key: SITE_URL
-        sync: false   # e.g. https://car-rental.onrender.com (or your own domain)
       - key: ADMIN_EMAIL
         sync: false
       - key: ADMIN_PASSWORD

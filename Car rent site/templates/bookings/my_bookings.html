@@ -16,8 +16,8 @@
     <p class="mt-2 text-sm text-slate-600">{{ booking.start|date:"D, d M Y, H:i" }} &rarr; {{ booking.end|date:"D, d M Y, H:i" }}</p>
     <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
       <div><dt class="text-slate-500">Total</dt><dd class="font-semibold">{{ booking.total|taka }}</dd></div>
-      <div><dt class="text-slate-500">Advance paid</dt><dd class="font-semibold">{% if booking.status == 'confirmed' or booking.status == 'completed' %}{{ booking.advance|taka }}{% else %}{{ 0|taka }}{% endif %}</dd></div>
-      <div><dt class="text-slate-500">Due later</dt><dd class="font-semibold">{% if booking.status == 'confirmed' or booking.status == 'completed' %}{{ booking.due_later|taka }}{% else %}{{ booking.total|taka }}{% endif %}</dd></div>
+      <div><dt class="text-slate-500">Paid so far</dt><dd class="font-semibold">{{ booking.amount_paid|taka }}</dd></div>
+      <div><dt class="text-slate-500">Due later</dt><dd class="font-semibold">{{ booking.remaining|taka }}</dd></div>
     </dl>
     {% if booking.status == 'pending_payment' and booking.hold_expires_at and booking.hold_expires_at > now %}
     <a href="{% url 'payment_start' booking.pk %}" class="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Complete payment</a>

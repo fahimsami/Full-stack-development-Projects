@@ -13,6 +13,16 @@
 </div>
 {% endif %}
 
+{% if double_paid %}
+<div class="mb-6 rounded-lg border border-red-300 bg-red-50 p-4">
+  <h2 class="font-semibold text-red-800">Paid twice ({{ double_paid|length }})</h2>
+  <p class="text-sm text-red-700 mb-3">Paid twice &mdash; refund one payment from the SSLCommerz merchant panel.</p>
+  <div class="space-y-2">
+    {% for b in double_paid %}{% include "dashboard/_booking_row.html" with b=b %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
 <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
   <div class="bg-white rounded-lg border border-slate-200 p-4">
     <p class="text-sm text-slate-500">Today's bookings</p>

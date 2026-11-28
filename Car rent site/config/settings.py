@@ -1,3 +1,4 @@
+import logging
 import os
 from pathlib import Path
 
@@ -33,7 +34,6 @@ RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
-SITE_URL = os.environ.get("SITE_URL", "http://localhost:8000")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -115,9 +115,15 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Uploaded photos: local disk by default. Set AWS_STORAGE_BUCKET_NAME (plus the
 # other AWS_* variables, see README) to use any S3-compatible bucket such as
 # Cloudflare R2, so photos survive redeploys on Render.
-if os.environ.get("AWS_STORAGE_BUCKET_NAME"):
+AWS_STORAGE_BUCKET_NAME = os.environ.get("AWS_STORAGE_BUCKET_NAME", "")
+if not DEBUG and not AWS_STORAGE_BUCKET_NAME:
+    logging.getLogger("config").warning(
+        "AWS_STORAGE_BUCKET_NAME is not set: uploaded car photos are stored on local "
+        "disk and will NOT be served in production. See the README (Car photos storage)."
+    )
+if AWS_STORAGE_BUCKET_NAME:
     _s3_options = {
-        "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
+        "bucket_name": AWS_STORAGE_BUCKET_NAME,
         "access_key": os.environ.get("AWS_ACCESS_KEY_ID", ""),
         "secret_key": os.environ.get("AWS_SECRET_ACCESS_KEY", ""),
         "endpoint_url": os.environ.get("AWS_S3_ENDPOINT_URL") or None,

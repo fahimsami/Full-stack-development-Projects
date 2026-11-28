@@ -122,7 +122,7 @@ and `render.yaml` at the top of the repository. Choose one path.
 3. In Render choose **New + > Blueprint**, pick that repository. Render reads
    `render.yaml` and creates the web service and the free database for you.
 4. When asked, fill in `ADMIN_EMAIL` and `ADMIN_PASSWORD` (your owner login) and
-   `SITE_URL` (for example `https://car-rental.onrender.com`; use your own domain later).
+   and the photo storage variables from **Car photos storage** below (required).
 5. Press **Apply**.
 
 **(b) Alternative: keep the project inside your existing repository.**
@@ -133,7 +133,7 @@ and `render.yaml` at the top of the repository. Choose one path.
    - Root Directory: `Car rent site`
    - Runtime: Python 3
    - Build Command: `bash build.sh`
-   - Start Command: `gunicorn config.wsgi:application`
+   - Start Command: `gunicorn config.wsgi:application --workers 2 --threads 4 --timeout 60`
 3. Add these environment variables:
 
    | Variable | Value |
@@ -143,7 +143,6 @@ and `render.yaml` at the top of the repository. Choose one path.
    | `SECRET_KEY` | a long random text (50+ characters) |
    | `DEBUG` | `False` |
    | `ALLOWED_HOSTS` | `.onrender.com` |
-   | `SITE_URL` | `https://<your-service>.onrender.com` |
    | `ADMIN_EMAIL` | your owner login email |
    | `ADMIN_PASSWORD` | your owner login password |
 
@@ -161,7 +160,7 @@ rename will not come back.
 Using your own domain: in Render open the service > Settings > Custom Domains. Then add
 your domain to the `ALLOWED_HOSTS` environment variable (comma separated, for example
 `.onrender.com,www.yourdomain.com`), add `https://www.yourdomain.com` to
-`CSRF_TRUSTED_ORIGINS`, and update `SITE_URL`.
+`CSRF_TRUSTED_ORIGINS`.
 
 Notes on the free plan: the site sleeps after 15 minutes without visitors (the first
 visit then takes about a minute), and free Render databases expire after 30 days
@@ -176,14 +175,20 @@ example Gmail with an "app password", Brevo, or Mailgun):
 `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`,
 `EMAIL_USE_TLS` (True), `DEFAULT_FROM_EMAIL`.
 
-### Car photos storage
+### Car photos storage (required before you upload photos)
 
-Render's disk is wiped on every deploy, so photos uploaded in the dashboard would
-disappear. Use a free S3-compatible bucket such as **Cloudflare R2**:
+Render's disk is wiped on every deploy and the site does not serve files from it, so
+**without a storage bucket, uploaded photos will not show on the live site** (the
+dashboard shows a yellow warning until it is set up). Set up a free S3-compatible
+bucket such as **Cloudflare R2** before you upload any photos:
 
-1. Create an R2 bucket, make it public (or attach a custom domain), and create an API
-   token with read and write access.
-2. Add these environment variables in Render:
+1. In Cloudflare open **R2 > Create bucket** and give it a name.
+2. Open the bucket's **Settings** and enable the **Public Development URL**
+   (`pub-xxxx.r2.dev`), or attach a custom domain. Note this public host.
+3. In **R2 > Manage API tokens** create an API token with **Object Read & Write**
+   permission for that bucket. Copy the Access Key ID and Secret Access Key.
+4. Note your account's S3 endpoint: `https://<account-id>.r2.cloudflarestorage.com`.
+5. In Render open the service > **Environment** and add:
 
    | Variable | Value |
    | --- | --- |
@@ -191,10 +196,10 @@ disappear. Use a free S3-compatible bucket such as **Cloudflare R2**:
    | `AWS_ACCESS_KEY_ID` | the token's access key |
    | `AWS_SECRET_ACCESS_KEY` | the token's secret |
    | `AWS_S3_ENDPOINT_URL` | `https://<account-id>.r2.cloudflarestorage.com` |
-   | `AWS_S3_CUSTOM_DOMAIN` | the public host of the bucket, for example `pub-xxxx.r2.dev` |
+   | `AWS_S3_CUSTOM_DOMAIN` | the public host from step 2, for example `pub-xxxx.r2.dev` |
 
-3. Redeploy. New uploads now go to the bucket. If `AWS_STORAGE_BUCKET_NAME` is empty,
-   photos are stored on local disk (fine for your own computer).
+6. Save (Render redeploys), then upload your photos in **Dashboard > Cars**. On your
+   own computer you can leave `AWS_STORAGE_BUCKET_NAME` empty to keep photos on disk.
 
 The site uses `django-storages` (S3 / Cloudflare R2) for photo storage.
 
@@ -231,7 +236,12 @@ Log in, then open `/dashboard/`:
   and the amount still due. Mark a booking completed, mark the rest amount as
   collected, or cancel it. If a customer paid after their hold expired, the booking
   shows as **needs refund**: refund the customer from the SSLCommerz merchant panel,
-  then cancel the booking here.
+  then cancel the booking here. If a booking is paid twice, the dashboard home shows a
+  **Paid twice** alert: refund one of the payments.
+- **Cancelling a pending booking**: if you cancel a booking that is still waiting for
+  payment and the customer's payment then succeeds, the booking becomes **Confirmed**
+  again when the time slot is still free (the customer has paid). If the slot has been
+  taken by someone else in the meantime, it shows as **Needs refund** on the dashboard.
 - **Cars**: add cars, change prices, upload photos, hide a car.
 - **Blocked dates**: block a car (or all cars) for servicing, personal use or holidays.
 - **Settings**: phone, WhatsApp, advance percentage, driver food charge, minimum
@@ -245,4 +255,4 @@ The Django admin at `/admin/` is also available for advanced edits.
 
 See `.env.example` for the full list with comments. Key ones: `SECRET_KEY` (required
 when `DEBUG=False`; Render generates it), `DEBUG`, `ALLOWED_HOSTS`, `DATABASE_URL`,
-`SITE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
+`ADMIN_EMAIL`, `ADMIN_PASSWORD`.

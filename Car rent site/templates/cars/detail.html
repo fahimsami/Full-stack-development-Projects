@@ -144,17 +144,21 @@
     return '৳' + n.toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
   };
   var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
-  var timer = null;
+  var timer = null, seq = 0;
   function update() {
     var start = form.elements['start'].value, end = form.elements['end'].value;
     if (!start || !end) return;
     var food = form.querySelector('input[name=driver_food_by_customer]:checked');
     var params = new URLSearchParams({start: start, end: end, driver_food: food ? food.value : '1'});
+    var mine = ++seq;
     fetch(url + '?' + params.toString()).then(function (r) { return r.json(); }).then(function (q) {
+      if (mine !== seq) return;
+      var btn = $('submit-btn');
       $('quote-empty').classList.add('hidden');
       if (!q.ok) {
         $('quote-errors').textContent = q.errors.join(' ');
         $('quote-table').classList.add('hidden');
+        if (btn) btn.textContent = 'Pay advance';
         return;
       }
       $('quote-errors').textContent = '';
@@ -170,8 +174,14 @@
       $('q-advance-label').textContent = 'Advance (' + q.advance_percent + '%) — pay now';
       $('q-advance').textContent = taka(q.advance);
       $('q-later').textContent = taka(q.due_later);
-      var btn = $('submit-btn');
       if (btn) btn.textContent = 'Pay advance ' + taka(q.advance);
+    }).catch(function () {
+      if (mine !== seq) return;
+      $('quote-empty').classList.add('hidden');
+      $('quote-errors').textContent = 'Could not calculate price, please try again.';
+      $('quote-table').classList.add('hidden');
+      var b = $('submit-btn');
+      if (b) b.textContent = 'Pay advance';
     });
   }
   form.addEventListener('change', function () { clearTimeout(timer); timer = setTimeout(update, 150); });

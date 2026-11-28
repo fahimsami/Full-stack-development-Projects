@@ -1,4 +1,5 @@
 import logging
+from decimal import Decimal
 from uuid import uuid4
 
 from django.contrib import messages
@@ -17,6 +18,7 @@ from .models import Payment
 from .services import PaymentValidationError, abandon_payment, confirm_payment
 
 logger = logging.getLogger(__name__)
+MIN_ONLINE_ADVANCE = Decimal("10")
 VALID_STATUSES = ("VALID", "VALIDATED")
 
 
@@ -27,6 +29,15 @@ def payment_start(request, booking_id):
     live = booking.hold_expires_at is not None and booking.hold_expires_at > timezone.now()
     if booking.status != Booking.PENDING_PAYMENT or not live:
         messages.error(request, "This booking can no longer be paid. Please make a new booking.")
+        return redirect("booking_detail", pk=booking.pk)
+
+    if booking.payments.filter(status=Payment.PAID).exists():
+        messages.info(request, "This booking has already been paid.")
+        return redirect("booking_detail", pk=booking.pk)
+    if booking.advance < MIN_ONLINE_ADVANCE:
+        messages.error(
+            request, "Advance amount is too small for online payment, please contact us."
+        )
         return redirect("booking_detail", pk=booking.pk)
 
     payment = Payment.objects.create(

@@ -31,9 +31,21 @@
         {% endif %}
         <tr class="border-t border-slate-200 font-semibold"><td class="py-2">Total</td><td class="py-2 text-right">{{ booking.total|taka }}</td></tr>
         <tr><td class="py-1 text-slate-600">Advance</td><td class="py-1 text-right">{{ booking.advance|taka }}</td></tr>
-        <tr><td class="py-1 text-slate-600">Pay on the day</td><td class="py-1 text-right">{{ booking.due_later|taka }}</td></tr>
+        <tr><td class="py-1 text-slate-600">Paid so far</td><td class="py-1 text-right">{{ booking.amount_paid|taka }}</td></tr>
+        <tr><td class="py-1 text-slate-600">Pay on the day</td><td class="py-1 text-right">{{ booking.remaining|taka }}</td></tr>
       </tbody>
     </table>
+    {% if payments %}
+    <h3 class="mt-5 font-semibold text-slate-900">Payments</h3>
+    <div class="mt-2 space-y-2">
+      {% for p in payments %}
+      <div class="rounded-md border border-slate-200 p-3 text-sm">
+        <p class="font-mono break-all">{{ p.tran_id }}</p>
+        <p>{{ p.amount|taka }} &middot; {{ p.get_status_display }}{% if p.paid_at %} &middot; {{ p.paid_at|date:"j M Y, H:i" }}{% endif %}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
     {% if booking.status == 'pending_payment' and booking.hold_expires_at and booking.hold_expires_at > now %}
     <a href="{% url 'payment_start' booking.pk %}" class="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Complete payment</a>
     {% endif %}

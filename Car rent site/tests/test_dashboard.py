@@ -272,8 +272,53 @@ def test_settings_password_not_rendered_and_sandbox_badge(sclient, db):
     assert b"SANDBOX / TEST MODE" in r.content
 
 
-@pytest.mark.parametrize("field,value", [("advance_percent", 101), ("min_hours", 0), ("hold_minutes", 4)])
+@pytest.mark.parametrize("field,value", [("advance_percent", 101), ("advance_percent", 0), ("min_hours", 0), ("hold_minutes", 4)])
 def test_settings_validation(sclient, db, field, value):
     r = sclient.post(reverse("dash_settings"), settings_payload(**{field: value}))
     assert r.status_code == 200
     assert field in r.context["form"].errors
+
+
+def test_booking_detail_driver_food_both_states(sclient, car, customer):
+    b = make_booking(car, customer)
+    b.driver_food = Decimal("500")
+    b.driver_food_by_customer = True
+    b.save()
+    html = sclient.get(reverse("dash_booking_detail", args=[b.pk])).content.decode()
+    assert "Customer paid" in html and "500" in html and "will arrange" not in html
+    b.driver_food_by_customer = False
+    b.save()
+    html = sclient.get(reverse("dash_booking_detail", args=[b.pk])).content.decode()
+    assert "Customer will arrange the driver" in html and "Customer paid" not in html
+
+
+WARNING = b"Photo storage is not configured"
+
+
+@pytest.mark.parametrize("name,args", [("dash_car_add", []), ("dash_car_edit", "car")])
+def test_storage_warning_banner(sclient, car, settings, name, args):
+    args = [car.pk] if args == "car" else args
+    settings.DEBUG = False
+    settings.AWS_STORAGE_BUCKET_NAME = ""
+    assert WARNING in sclient.get(reverse(name, args=args)).content
+    settings.AWS_STORAGE_BUCKET_NAME = "bucket"
+    assert WARNING not in sclient.get(reverse(name, args=args)).content
+    settings.DEBUG = True
+    settings.AWS_STORAGE_BUCKET_NAME = ""
+    assert WARNING not in sclient.get(reverse(name, args=args)).content
+
+
+def test_home_lists_bookings_paid_twice(sclient, car, customer):
+    b = make_booking(car, customer)
+    ok = make_booking(car, customer, days=10)
+    for i in range(2):
+        Payment.objects.create(booking=b, tran_id=f"T{i}", amount=Decimal("750"), status=Payment.PAID)
+    Payment.objects.create(booking=ok, tran_id="T9", amount=Decimal("750"), status=Payment.PAID)
+    r = sclient.get(reverse("dash_home"))
+    assert list(r.context["double_paid"]) == [b]
+    assert b"Paid twice" in r.content
+
+
+def test_home_no_paid_twice_alert_normally(sclient, car, customer):
+    make_booking(car, customer)
+    assert b"Paid twice" not in sclient.get(reverse("dash_home")).content

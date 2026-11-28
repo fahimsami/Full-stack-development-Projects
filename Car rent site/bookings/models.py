@@ -51,5 +51,17 @@ class Booking(models.Model):
     def due_later(self):
         return self.total - self.advance
 
+    @property
+    def amount_paid(self):
+        from decimal import Decimal
+
+        total = sum((p.amount for p in self.payments.all() if p.status == "paid"), Decimal("0"))
+        return total
+
+    @property
+    def remaining(self):
+        """Total minus what has actually been paid online (display only)."""
+        return max(self.total - self.amount_paid, 0)
+
     def __str__(self):
         return self.code

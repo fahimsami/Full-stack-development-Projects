@@ -21,7 +21,7 @@
     {% if booking.pickup_location %}<p class="text-sm">Pickup: {{ booking.pickup_location }}</p>{% endif %}
     {% if booking.destination %}<p class="text-sm">Destination: {{ booking.destination }}</p>{% endif %}
     {% if booking.trip_note %}<p class="text-sm text-slate-600">Note: {{ booking.trip_note }}</p>{% endif %}
-    <p class="text-sm">Driver food: {% if booking.driver_food_by_customer %}customer provides{% else %}included in price{% endif %}</p>
+    <p class="text-sm">Driver food: {% if booking.driver_food_by_customer %}Customer paid ({{ booking.driver_food|taka }} included in price){% else %}Customer will arrange the driver's food{% endif %}</p>
   </div>
   <div class="bg-white rounded-lg border border-slate-200 p-4">
     <h2 class="font-semibold mb-2">Price</h2>

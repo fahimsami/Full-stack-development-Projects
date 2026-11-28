@@ -145,8 +145,8 @@ class SiteSettingsForm(forms.ModelForm):
 
     def clean_advance_percent(self):
         v = self.cleaned_data["advance_percent"]
-        if v is None or not 0 <= v <= 100:
-            raise forms.ValidationError("Enter a number from 0 to 100.")
+        if v is None or not 1 <= v <= 100:
+            raise forms.ValidationError("Enter a number from 1 to 100.")
         return v
 
     def clean_min_hours(self):
