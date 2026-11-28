@@ -51,6 +51,15 @@ def test_seed_demo_creates_cars_and_is_idempotent(monkeypatch):
 
 
 @pytest.mark.django_db
+def test_seed_demo_does_not_recreate_deleted_cars(monkeypatch):
+    monkeypatch.delenv("ADMIN_EMAIL", raising=False)
+    call_command("seed_demo")
+    Car.objects.get(name="Toyota Axio").delete()
+    call_command("seed_demo")
+    assert list(Car.objects.values_list("name", flat=True)) == ["Toyota Noah"]
+
+
+@pytest.mark.django_db
 def test_seed_demo_creates_staff_user_once(monkeypatch):
     monkeypatch.setenv("ADMIN_EMAIL", "Owner@Example.com")
     monkeypatch.setenv("ADMIN_PASSWORD", "s3cret-pass-123")
@@ -64,7 +73,8 @@ def test_seed_demo_creates_staff_user_once(monkeypatch):
 
 
 def _settings_import(**env):
-    full = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "DEBUG")}
+    # Set SECRET_KEY/DEBUG explicitly so a local .env cannot supply them.
+    full = {**os.environ, "SECRET_KEY": "", "DEBUG": "True"}
     full.update(env)
     return subprocess.run(
         [sys.executable, "-c", "import config.settings"],

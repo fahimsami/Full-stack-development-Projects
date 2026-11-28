@@ -101,19 +101,61 @@ confirms the booking, which is enough for testing.
 
 [Render](https://render.com) hosts the site and a free PostgreSQL database.
 
-1. Put this project on GitHub (the `Car rent site` folder must be the repository root,
-   or set Render's "Root Directory" to it).
-2. In Render choose **New + > Blueprint** and connect your GitHub repo. Render reads
-   `render.yaml` and creates the web service and the database for you.
-3. When asked, fill in:
-   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: your owner login.
-   - `SITE_URL`: the site address, for example `https://car-rental.onrender.com`
-     (use your own domain later).
-4. Press **Apply**. The first build takes a few minutes. It installs everything, runs
-   migrations, and adds the demo cars and your owner login automatically
-   (`build.sh`).
-5. Open the Render address, log in, and go to `/dashboard/`.
-6. In **Dashboard > Settings**, enter your phone, WhatsApp, email and address. In
+**Step 1: get the project onto GitHub.** Render needs `requirements.txt`, `build.sh`
+and `render.yaml` at the top of the repository. Choose one path.
+
+**(a) Recommended: give the project its own GitHub repository.**
+
+1. Create an empty repository on GitHub (no README), for example `car-rental`.
+2. Copy the `Car rent site` folder somewhere else, open PowerShell inside the copy, and run
+   (replace the address with your repository's):
+
+   ```powershell
+   git init
+   git add .
+   git commit -m "Car rental site"
+   git branch -M main
+   git remote add origin https://github.com/YOUR-NAME/car-rental.git
+   git push -u origin main
+   ```
+
+3. In Render choose **New + > Blueprint**, pick that repository. Render reads
+   `render.yaml` and creates the web service and the free database for you.
+4. When asked, fill in `ADMIN_EMAIL` and `ADMIN_PASSWORD` (your owner login) and
+   `SITE_URL` (for example `https://car-rental.onrender.com`; use your own domain later).
+5. Press **Apply**.
+
+**(b) Alternative: keep the project inside your existing repository.**
+
+1. In Render create a PostgreSQL database first (**New + > PostgreSQL**, free plan) and
+   copy its **Internal Database URL**.
+2. Choose **New + > Web Service**, pick your repository, and set:
+   - Root Directory: `Car rent site`
+   - Runtime: Python 3
+   - Build Command: `bash build.sh`
+   - Start Command: `gunicorn config.wsgi:application`
+3. Add these environment variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `PYTHON_VERSION` | `3.14.0` |
+   | `DATABASE_URL` | the Internal Database URL from step 1 |
+   | `SECRET_KEY` | a long random text (50+ characters) |
+   | `DEBUG` | `False` |
+   | `ALLOWED_HOSTS` | `.onrender.com` |
+   | `SITE_URL` | `https://<your-service>.onrender.com` |
+   | `ADMIN_EMAIL` | your owner login email |
+   | `ADMIN_PASSWORD` | your owner login password |
+
+4. Press **Create Web Service**.
+
+**Step 2: after the first build** (a few minutes). It installs everything, runs
+migrations, and adds the demo cars and your owner login automatically (`build.sh`).
+The demo cars are only added when there are no cars at all, so cars you delete or
+rename will not come back.
+
+1. Open the Render address, log in, and go to `/dashboard/`.
+2. In **Dashboard > Settings**, enter your phone, WhatsApp, email and address. In
    **Dashboard > Cars**, edit the demo cars or add your own.
 
 Using your own domain: in Render open the service > Settings > Custom Domains. Then add
@@ -154,8 +196,7 @@ disappear. Use a free S3-compatible bucket such as **Cloudflare R2**:
 3. Redeploy. New uploads now go to the bucket. If `AWS_STORAGE_BUCKET_NAME` is empty,
    photos are stored on local disk (fine for your own computer).
 
-(Cloudinary was not used because its Django package is old and unmaintained, and is
-not made for Django 6.)
+The site uses `django-storages` (S3 / Cloudflare R2) for photo storage.
 
 ### HTTPS
 

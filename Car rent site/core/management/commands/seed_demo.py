@@ -25,9 +25,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         SiteSettings.load()
-        for data in DEMO_CARS:
-            _, created = Car.objects.get_or_create(name=data["name"], defaults=data)
-            self.stdout.write(f"{'Created' if created else 'Exists'}: {data['name']}")
+        # Only seed on an empty fleet, so cars the owner deleted or renamed
+        # do not come back on every deploy.
+        if Car.objects.exists():
+            self.stdout.write("Cars already exist: skipping demo cars.")
+        else:
+            for data in DEMO_CARS:
+                Car.objects.create(**data)
+                self.stdout.write(f"Created: {data['name']}")
 
         email = os.environ.get("ADMIN_EMAIL", "").strip().lower()
         password = os.environ.get("ADMIN_PASSWORD", "")
