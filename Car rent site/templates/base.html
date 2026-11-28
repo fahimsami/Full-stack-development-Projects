@@ -16,8 +16,8 @@
       <div id="nav-menu" class="hidden md:flex absolute md:static top-full left-0 right-0 bg-white md:bg-transparent border-b md:border-0 border-slate-200 flex-col md:flex-row md:items-center gap-1 md:gap-6 px-4 py-3 md:p-0">
         {% block nav_links %}
         <a href="{% url 'home' %}#cars" class="py-1 text-slate-600 hover:text-indigo-600">Cars</a>
-        <a href="#" class="py-1 text-slate-600 hover:text-indigo-600">My bookings</a>
         {% if user.is_authenticated %}
+        <a href="{% url 'my_bookings' %}" class="py-1 text-slate-600 hover:text-indigo-600">My bookings</a>
         <span class="py-1 text-slate-800 font-medium">{{ user.first_name|default:user.username }}</span>
         <form method="post" action="{% url 'logout' %}" class="m-0">
           {% csrf_token %}

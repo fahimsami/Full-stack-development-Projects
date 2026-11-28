@@ -47,5 +47,9 @@ class Booking(models.Model):
             return "BK------"
         return f"BK{self.pk:06d}"
 
+    @property
+    def due_later(self):
+        return self.total - self.advance
+
     def __str__(self):
         return self.code

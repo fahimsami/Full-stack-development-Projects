@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}My bookings - {{ site.business_name }}{% endblock %}
+{% block content %}
+<h1 class="text-3xl font-extrabold text-slate-900">My bookings</h1>
+<div class="mt-6 space-y-4">
+  {% for booking in bookings %}
+  <div class="bg-white rounded-xl border border-slate-200 p-5">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <a href="{% url 'booking_detail' booking.pk %}" class="font-semibold text-indigo-600 hover:underline">{{ booking.code }}</a>
+        <p class="text-lg font-semibold text-slate-900">{{ booking.car.name }}</p>
+      </div>
+      {% include "bookings/_status.html" %}
+    </div>
+    <p class="mt-2 text-sm text-slate-600">{{ booking.start|date:"D, d M Y, H:i" }} &rarr; {{ booking.end|date:"D, d M Y, H:i" }}</p>
+    <dl class="mt-3 grid grid-cols-3 gap-2 text-sm">
+      <div><dt class="text-slate-500">Total</dt><dd class="font-semibold">{{ booking.total|taka }}</dd></div>
+      <div><dt class="text-slate-500">Advance paid</dt><dd class="font-semibold">{% if booking.status == 'confirmed' or booking.status == 'completed' %}{{ booking.advance|taka }}{% else %}{{ 0|taka }}{% endif %}</dd></div>
+      <div><dt class="text-slate-500">Due later</dt><dd class="font-semibold">{% if booking.status == 'confirmed' or booking.status == 'completed' %}{{ booking.due_later|taka }}{% else %}{{ booking.total|taka }}{% endif %}</dd></div>
+    </dl>
+    {% if booking.status == 'pending_payment' and booking.hold_expires_at and booking.hold_expires_at > now %}
+    <a href="/payments/start/{{ booking.pk }}/" class="mt-4 inline-block rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Complete payment</a>
+    {% endif %}
+  </div>
+  {% empty %}
+  <p class="text-slate-600">You have no bookings yet. <a href="{% url 'home' %}#cars" class="text-indigo-600 hover:underline">Browse cars</a></p>
+  {% endfor %}
+</div>
+{% endblock %}
