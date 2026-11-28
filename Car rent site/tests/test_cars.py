@@ -55,3 +55,77 @@ def test_taka_filter():
     assert taka(1234567) == "৳1,234,567"
     assert taka(Decimal("4000.50")) == "৳4,000.50"
     assert taka(None) == ""
+
+
+# --- availability calendar ---
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+from django.contrib.auth import get_user_model
+
+from bookings.models import Booking
+from cars.models import BlockedPeriod
+
+_TZ = ZoneInfo("Asia/Dhaka")
+
+
+def _busy(client, car, **params):
+    return client.get(reverse("car_busy_json", args=[car.slug]), params)
+
+
+@pytest.mark.django_db
+def test_busy_json_booked_and_unavailable_without_customer_data(client):
+    car = make_car()
+    user = get_user_model().objects.create_user(
+        username="secretname", first_name="Karim", last_name="Rahman", password="x")
+    Booking.objects.create(
+        customer=user, car=car, start=datetime(2030, 1, 5, 9, tzinfo=_TZ),
+        end=datetime(2030, 1, 5, 17, tzinfo=_TZ), rent=1, total=1, advance=1,
+        status="confirmed", pickup_location="Secret Street")
+    BlockedPeriod.objects.create(
+        car=car, start=datetime(2030, 1, 10, 9, tzinfo=_TZ),
+        end=datetime(2030, 1, 11, 9, tzinfo=_TZ), reason="Private repair")
+    resp = _busy(client, car, start="2030-01-01T00:00:00+06:00", end="2030-02-01T00:00:00+06:00")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert {e["title"] for e in data} == {"Booked", "Unavailable"}
+    booked = next(e for e in data if e["title"] == "Booked")
+    assert booked["color"] == "#ef4444"
+    assert booked["start"].endswith("+06:00")
+    assert next(e for e in data if e["title"] == "Unavailable")["color"] == "#9ca3af"
+    body = resp.content.decode()
+    for secret in ("Karim", "Rahman", "secretname", "Secret Street", "Private repair"):
+        assert secret not in body
+    assert all(set(e) == {"start", "end", "title", "color"} for e in data)
+
+
+@pytest.mark.django_db
+def test_busy_json_window_and_date_only_params(client):
+    car = make_car()
+    BlockedPeriod.objects.create(
+        car=car, start=datetime(2030, 1, 10, 9, tzinfo=_TZ),
+        end=datetime(2030, 1, 11, 9, tzinfo=_TZ))
+    assert len(_busy(client, car, start="2030-01-01", end="2030-02-01").json()) == 1
+    assert _busy(client, car, start="2030-03-01", end="2030-04-01").json() == []
+
+
+@pytest.mark.django_db
+def test_busy_json_default_window_and_bad_params(client):
+    car = make_car()
+    far = datetime(2035, 1, 10, 9, tzinfo=_TZ)
+    BlockedPeriod.objects.create(car=car, start=far, end=far.replace(day=11))
+    assert _busy(client, car, start="garbage").json() == []
+
+
+@pytest.mark.django_db
+def test_busy_json_inactive_404(client):
+    car = make_car(is_active=False)
+    assert _busy(client, car).status_code == 404
+
+
+@pytest.mark.django_db
+def test_detail_page_has_calendar_without_customer_data(client):
+    car = make_car()
+    body = client.get(reverse("car_detail", args=[car.slug])).content.decode()
+    assert 'id="availability-calendar"' in body
+    assert reverse("car_busy_json", args=[car.slug]) in body
