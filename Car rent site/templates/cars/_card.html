@@ -1,0 +1,16 @@
+{% load money %}
+<a href="{% url 'car_detail' car.slug %}" class="group block bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md overflow-hidden transition">
+  {% if car.main_image %}
+  <img src="{{ car.main_image.url }}" alt="{{ car.name }}" class="w-full h-48 object-cover">
+  {% else %}
+  {% include "cars/_placeholder.html" with height="h-48" %}
+  {% endif %}
+  <div class="p-4">
+    <h3 class="font-semibold text-lg text-slate-900 group-hover:text-indigo-600">{{ car.name }}</h3>
+    <p class="text-sm text-slate-500">{{ car.brand }} &middot; {{ car.model_year }} &middot; {{ car.seats }} seats{% if car.has_ac %} &middot; AC{% endif %}</p>
+    <div class="mt-3 flex items-baseline justify-between">
+      <p><span class="text-lg font-bold text-indigo-600">{{ car.hourly_rate|taka }}</span><span class="text-sm text-slate-500"> / hour</span></p>
+      <p class="text-sm text-slate-600">{{ car.daily_rate|taka }} / day</p>
+    </div>
+  </div>
+</a>

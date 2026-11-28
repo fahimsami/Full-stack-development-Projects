@@ -4,5 +4,35 @@
 <section class="text-center py-12">
   <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900">{{ site.business_name }}</h1>
   <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">{% if site.about %}{{ site.about }}{% else %}Rent a car for the hours or days you need, with or without a driver.{% endif %}</p>
+  <div class="mt-6 flex flex-wrap justify-center gap-3">
+    <a href="#cars" class="px-5 py-3 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700">Browse cars</a>
+    {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp|cut:'+'|cut:' '|cut:'-' }}" class="px-5 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700">WhatsApp us</a>{% endif %}
+  </div>
+</section>
+
+<section id="cars" class="py-8">
+  <h2 class="text-2xl font-bold text-slate-900 mb-6">Our cars</h2>
+  {% if cars %}
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for car in cars %}{% include "cars/_card.html" %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="text-slate-500">No cars are available right now. Please check back soon.</p>
+  {% endif %}
+</section>
+
+<section class="py-8">
+  <h2 class="text-2xl font-bold text-slate-900 mb-6">How it works</h2>
+  <ol class="grid gap-4 sm:grid-cols-3">
+    <li class="bg-white rounded-xl border border-slate-200 p-5"><span class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-indigo-600 text-white font-bold">1</span><h3 class="mt-3 font-semibold">Choose a car</h3><p class="text-sm text-slate-600 mt-1">Browse our cars and pick the one that fits your trip.</p></li>
+    <li class="bg-white rounded-xl border border-slate-200 p-5"><span class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-indigo-600 text-white font-bold">2</span><h3 class="mt-3 font-semibold">Pick date &amp; time</h3><p class="text-sm text-slate-600 mt-1">Select your start and end time and see the price instantly.</p></li>
+    <li class="bg-white rounded-xl border border-slate-200 p-5"><span class="inline-flex w-8 h-8 items-center justify-center rounded-full bg-indigo-600 text-white font-bold">3</span><h3 class="mt-3 font-semibold">Pay advance &amp; confirm</h3><p class="text-sm text-slate-600 mt-1">Pay a small advance online and your booking is confirmed.</p></li>
+  </ol>
+</section>
+
+<section class="py-8 text-center">
+  <h2 class="text-2xl font-bold text-slate-900">Questions?</h2>
+  <p class="mt-2 text-slate-600">{% if site.phone %}Call us on {{ site.phone }}{% else %}Get in touch with us{% endif %}{% if site.whatsapp %} or message us on WhatsApp{% endif %}.</p>
+  {% if site.whatsapp %}<a href="https://wa.me/{{ site.whatsapp|cut:'+'|cut:' '|cut:'-' }}" class="inline-block mt-4 px-5 py-3 rounded-lg bg-green-600 text-white font-medium hover:bg-green-700">Chat on WhatsApp</a>{% endif %}
 </section>
 {% endblock %}

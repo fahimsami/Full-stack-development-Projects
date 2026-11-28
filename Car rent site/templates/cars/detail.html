@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}{{ car.name }} - {{ site.business_name }}{% endblock %}
+{% block content %}
+<a href="{% url 'home' %}#cars" class="text-sm text-indigo-600 hover:underline">&larr; All cars</a>
+<h1 class="mt-2 text-3xl font-extrabold text-slate-900">{{ car.name }}</h1>
+
+<div class="mt-6 grid gap-8 lg:grid-cols-3">
+  <div class="lg:col-span-2 space-y-4">
+    <div class="rounded-xl overflow-hidden border border-slate-200 bg-white">
+      {% if car.main_image %}
+      <img src="{{ car.main_image.url }}" alt="{{ car.name }}" class="w-full max-h-[28rem] object-cover">
+      {% else %}
+      {% include "cars/_placeholder.html" with height="h-72" %}
+      {% endif %}
+    </div>
+    {% if images %}
+    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+      {% for img in images %}<img src="{{ img.image.url }}" alt="{{ car.name }} photo {{ forloop.counter }}" class="w-full h-24 object-cover rounded-lg border border-slate-200">{% endfor %}
+    </div>
+    {% endif %}
+    {% if car.description %}<p class="text-slate-700 whitespace-pre-line">{{ car.description }}</p>{% endif %}
+  </div>
+
+  <aside class="space-y-6">
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900">Specifications</h2>
+      <dl class="mt-3 grid grid-cols-2 gap-y-2 text-sm">
+        <dt class="text-slate-500">Brand</dt><dd>{{ car.brand }}</dd>
+        <dt class="text-slate-500">Year</dt><dd>{{ car.model_year }}</dd>
+        <dt class="text-slate-500">Seats</dt><dd>{{ car.seats }}</dd>
+        <dt class="text-slate-500">Air conditioning</dt><dd>{% if car.has_ac %}Yes{% else %}No{% endif %}</dd>
+        <dt class="text-slate-500">Fuel</dt><dd>{{ car.get_fuel_type_display }}</dd>
+        <dt class="text-slate-500">Transmission</dt><dd>{{ car.get_transmission_display }}</dd>
+      </dl>
+    </div>
+    <div class="bg-white rounded-xl border border-slate-200 p-5">
+      <h2 class="font-semibold text-slate-900">Prices</h2>
+      <table class="mt-3 w-full text-sm">
+        <tbody>
+          <tr><td class="py-1 text-slate-500">Per hour</td><td class="py-1 text-right font-semibold text-indigo-600">{{ car.hourly_rate|taka }}</td></tr>
+          <tr><td class="py-1 text-slate-500">Per day</td><td class="py-1 text-right font-semibold text-indigo-600">{{ car.daily_rate|taka }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+</div>
+
+<section class="mt-10">
+  <h2 class="text-2xl font-bold text-slate-900 mb-4">Availability</h2>
+  <div id="availability-calendar"></div>
+</section>
+
+<section id="booking-form" class="mt-10">
+  <h2 class="text-2xl font-bold text-slate-900 mb-4">Book this car</h2>
+</section>
+{% endblock %}
