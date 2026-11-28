@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Md Fahim Al Azad</title>
+<meta name="description" content="Portfolio of Md Fahim Al Azad — Bangladesh Army, B.Sc. Civil Engineering at MIST, leadership, management, logistics and supply.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ground: '#0e1014',
+          panel:  '#15181e',
+          lift:   '#1b1f27',
+          rule:   '#2a2f39',
+          ivory:  '#efece5',
+          muted:  '#a3a7b0',
+          steel:  '#8fb0e8'
+        },
+        fontFamily: {
+          serif: ['"DM Serif Display"', 'Georgia', 'serif'],
+          sans:  ['Manrope', 'system-ui', 'sans-serif']
+        }
+      }
+    }
+  }
+</script>
+<style>
+/*
+VOICE: formal, composed, confident — an officer's professional profile.
+IDEA: an engraved name plate and service record, set like a fine annual report.
+PICTURE: framed portrait card with monogram, name plate and credential lines.
+COLOUR and TYPE: charcoal ground, ivory ink, one cool steel-blue accent; DM Serif Display + Manrope.
+LAYOUT: hero (statement + portrait card), figures row, about, service record, strengths, skills, projects, contact.
+*/
+:root{color-scheme:dark}
+*{min-width:0}
+html{scroll-padding-top:80px}
+body{overflow-x:clip}
+h1,h2,h3{text-wrap:balance}
+.frame{background:
+  radial-gradient(120% 80% at 50% 0%,#232936 0%,#171a21 55%,#121419 100%)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+a:focus-visible,button:focus-visible{outline:2px solid #8fb0e8;outline-offset:3px;border-radius:6px}
+</style>
+</head>
+<body class="bg-ground text-ivory font-sans text-[16.5px] leading-relaxed antialiased">
+
+<!-- NAV -->
+<header class="sticky top-0 z-30 bg-ground/80 backdrop-blur-md border-b border-rule/70">
+  <nav class="max-w-6xl mx-auto px-5 h-[72px] flex items-center justify-between gap-4">
+    <a href="#top" class="font-serif text-2xl shrink-0">F. Al Azad</a>
+    <ul class="flex gap-1 overflow-x-auto text-[15px] text-muted">
+      <li><a class="block px-3 py-2 hover:text-ivory transition" href="#about">About</a></li>
+      <li><a class="block px-3 py-2 hover:text-ivory transition" href="#record">Experience</a></li>
+      <li><a class="block px-3 py-2 hover:text-ivory transition" href="#skills">Skills</a></li>
+      <li class="hidden sm:block"><a class="block ml-2 px-4 py-2 rounded-full border border-ivory/30 text-ivory hover:bg-ivory hover:text-ground transition" href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<section class="max-w-6xl mx-auto px-5 pt-14 pb-16 md:pt-20 md:pb-24 grid md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-12 items-center">
+  <div class="reveal">
+    <p class="text-steel font-semibold mb-5">Army Officer · Civil Engineering Student</p>
+    <h1 class="font-serif text-[52px] sm:text-[64px] md:text-[76px] leading-[1.02] mb-6">Md Fahim<br>Al Azad</h1>
+    <p class="text-muted text-lg md:text-xl max-w-[36rem] mb-9">Trained at the Bangladesh Military Academy, two years in service with the Bangladesh Army, and now building an engineering career at MIST — bringing discipline, leadership and logistics expertise to technical work.</p>
+    <div class="flex flex-wrap gap-3">
+      <a href="#contact" class="inline-flex items-center h-12 px-7 rounded-full bg-ivory text-ground font-semibold hover:bg-white transition">Contact me</a>
+      <a href="#record" class="inline-flex items-center h-12 px-7 rounded-full border border-ivory/30 font-semibold hover:border-ivory transition">View experience</a>
+    </div>
+  </div>
+
+  <!-- Portrait card -->
+  <figure class="reveal frame relative rounded-2xl border border-rule p-3 shadow-[0_30px_80px_-20px_rgba(0,0,0,.7)]">
+    <div class="relative rounded-xl border border-ivory/10 overflow-hidden aspect-[4/5] grid place-items-center">
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a3140"/><stop offset="1" stop-color="#14171d"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="500" fill="url(#sh)"/>
+        <g fill="none" stroke="#efece5" stroke-opacity=".07">
+          <circle cx="200" cy="215" r="150"/><circle cx="200" cy="215" r="120"/><circle cx="200" cy="215" r="90"/>
+        </g>
+        <!-- figure silhouette -->
+        <circle cx="200" cy="190" r="62" fill="#3a4254"/>
+        <path d="M70 500 C 80 360, 140 300, 200 300 S 320 360, 330 500Z" fill="#3a4254"/>
+        <path d="M168 300 L200 352 L232 300" fill="none" stroke="#efece5" stroke-opacity=".18" stroke-width="3"/>
+      </svg>
+      <div class="absolute left-4 right-4 bottom-4 rounded-lg bg-ground/85 backdrop-blur border border-rule px-5 py-4">
+        <p class="font-serif text-2xl leading-tight">Md Fahim Al Azad</p>
+        <p class="text-muted text-sm">Bangladesh Army · MIST, Dhaka</p>
+      </div>
+    </div>
+    <figcaption class="grid grid-cols-3 text-center divide-x divide-rule pt-3">
+      <div class="py-2"><p class="font-serif text-2xl">3 yrs</p><p class="text-muted text-[13px]">BMA training</p></div>
+      <div class="py-2"><p class="font-serif text-2xl">2 yrs</p><p class="text-muted text-[13px]">Army service</p></div>
+      <div class="py-2"><p class="font-serif text-2xl">B.Sc.</p><p class="text-muted text-[13px]">Civil Eng.</p></div>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="border-t border-rule bg-panel">
+  <div class="max-w-6xl mx-auto px-5 py-16 md:py-24 grid md:grid-cols-[minmax(0,.75fr)_minmax(0,1.25fr)] gap-8 md:gap-14">
+    <div class="reveal">
+      <p class="text-steel font-semibold mb-3">About</p>
+      <h2 class="font-serif text-4xl md:text-5xl leading-[1.08]">Discipline first. Engineering next.</h2>
+    </div>
+    <div class="reveal space-y-5 text-[17px] text-ivory/90 max-w-[66ch]">
+      <p>I'm Md Fahim Al Azad. Three years of training at the Bangladesh Military Academy built my foundation in leadership, planning and responsibility for others.</p>
+      <p>Two years of service in the Bangladesh Army put those lessons into practice — leading teams, managing tasks against tight timelines, and running logistics and supply so that people and equipment are where they're needed, when they're needed.</p>
+      <p class="text-muted">I'm now pursuing a B.Sc. in Civil Engineering at the Military Institute of Science and Technology (MIST). Alongside my degree I'm learning Python, HTML and CSS, because engineers who can build their own tools solve problems faster.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICE RECORD -->
+<section id="record" class="border-t border-rule">
+  <div class="max-w-6xl mx-auto px-5 py-16 md:py-24">
+    <div class="reveal mb-10">
+      <p class="text-steel font-semibold mb-3">Experience &amp; education</p>
+      <h2 class="font-serif text-4xl md:text-5xl">Record</h2>
+    </div>
+    <ol class="border-t border-rule">
+      <li class="reveal grid md:grid-cols-[12rem_minmax(0,1fr)] gap-2 md:gap-10 py-8 border-b border-rule">
+        <p class="text-steel font-semibold">In progress</p>
+        <div>
+          <h3 class="font-serif text-2xl md:text-3xl mb-1">B.Sc. in Civil Engineering</h3>
+          <p class="text-ivory/80 font-medium mb-2">Military Institute of Science and Technology (MIST), Dhaka</p>
+          <p class="text-muted max-w-[62ch]">Coursework across structures, surveying, materials and construction management.</p>
+        </div>
+      </li>
+      <li class="reveal grid md:grid-cols-[12rem_minmax(0,1fr)] gap-2 md:gap-10 py-8 border-b border-rule">
+        <p class="text-steel font-semibold">2 years</p>
+        <div>
+          <h3 class="font-serif text-2xl md:text-3xl mb-1">Service</h3>
+          <p class="text-ivory/80 font-medium mb-2">Bangladesh Army</p>
+          <p class="text-muted max-w-[62ch]">Led and managed personnel, planned and executed tasks, and handled logistics and supply responsibilities.</p>
+        </div>
+      </li>
+      <li class="reveal grid md:grid-cols-[12rem_minmax(0,1fr)] gap-2 md:gap-10 py-8 border-b border-rule">
+        <p class="text-steel font-semibold">3 years</p>
+        <div>
+          <h3 class="font-serif text-2xl md:text-3xl mb-1">Military Training</h3>
+          <p class="text-ivory/80 font-medium mb-2">Bangladesh Military Academy (BMA)</p>
+          <p class="text-muted max-w-[62ch]">Completed training in leadership, tactics, field craft, physical endurance and decision-making under pressure.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- STRENGTHS -->
+<section class="border-t border-rule bg-panel">
+  <div class="max-w-6xl mx-auto px-5 py-16 md:py-24">
+    <div class="reveal mb-12">
+      <p class="text-steel font-semibold mb-3">Core strengths</p>
+      <h2 class="font-serif text-4xl md:text-5xl">What I bring to a team</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-px bg-rule rounded-2xl overflow-hidden border border-rule">
+      <article class="reveal bg-panel p-7 hover:bg-lift transition">
+        <svg class="w-9 h-9 mb-5 text-steel" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4l4.5 9 10 1.5-7.2 7 1.7 10L20 27l-9 4.5 1.7-10-7.2-7 10-1.5z"/></svg>
+        <h3 class="font-serif text-2xl mb-2">Leadership</h3>
+        <p class="text-muted">Setting clear direction, taking responsibility for people, and holding standards when conditions are hard.</p>
+      </article>
+      <article class="reveal bg-panel p-7 hover:bg-lift transition">
+        <svg class="w-9 h-9 mb-5 text-steel" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="8" width="28" height="26" rx="3"/><path d="M6 15h28M13 4v8M27 4v8M12 22h6M12 28h10"/></svg>
+        <h3 class="font-serif text-2xl mb-2">Management</h3>
+        <p class="text-muted">Planning work, allocating people and time, tracking progress and following through to completion.</p>
+      </article>
+      <article class="reveal bg-panel p-7 hover:bg-lift transition">
+        <svg class="w-9 h-9 mb-5 text-steel" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h20v16H3zM23 18h8l6 6v4H23z"/><circle cx="10" cy="31" r="3"/><circle cx="30" cy="31" r="3"/></svg>
+        <h3 class="font-serif text-2xl mb-2">Logistics</h3>
+        <p class="text-muted">Moving people and equipment where they're needed, on time — routes, schedules and movement control.</p>
+      </article>
+      <article class="reveal bg-panel p-7 hover:bg-lift transition">
+        <svg class="w-9 h-9 mb-5 text-steel" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 4l15 8v16l-15 8-15-8V12z"/><path d="M5 12l15 8 15-8M20 20v16"/></svg>
+        <h3 class="font-serif text-2xl mb-2">Supply</h3>
+        <p class="text-muted">Forecasting needs, managing stock and accountability, so nothing runs short when it matters.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="border-t border-rule">
+  <div class="max-w-6xl mx-auto px-5 py-16 md:py-24 grid md:grid-cols-[minmax(0,.75fr)_minmax(0,1.25fr)] gap-8 md:gap-14">
+    <div class="reveal">
+      <p class="text-steel font-semibold mb-3">Skills</p>
+      <h2 class="font-serif text-4xl md:text-5xl mb-4">Tools I work with</h2>
+      <p class="text-muted max-w-[38ch]">What I use today, and what I'm actively developing.</p>
+    </div>
+    <ul class="reveal border-t border-rule">
+      <li class="py-5 border-b border-rule flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span class="font-serif text-2xl w-40">Python</span>
+        <span class="text-muted flex-1 min-w-[12rem]">Scripting, Problem solving and Engineering calculations</span>
+        <span class="text-sm px-3 py-1 rounded-full bg-steel/10 text-steel whitespace-nowrap">Developing</span>
+      </li>
+      <li class="py-5 border-b border-rule flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span class="font-serif text-2xl w-40">HTML</span>
+        <span class="text-muted flex-1 min-w-[12rem]">Structured, Accessible web pages</span>
+        <span class="text-sm px-3 py-1 rounded-full bg-steel/10 text-steel whitespace-nowrap">Developing</span>
+      </li>
+      <li class="py-5 border-b border-rule flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span class="font-serif text-2xl w-40">CSS · Tailwind</span>
+        <span class="text-muted flex-1 min-w-[12rem]">Layout, Responsive design and Styling</span>
+        <span class="text-sm px-3 py-1 rounded-full bg-steel/10 text-steel whitespace-nowrap">Developing</span>
+      </li>
+      <li class="py-5 border-b border-rule flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span class="font-serif text-2xl w-40">PowerPoint</span>
+        <span class="text-muted flex-1 min-w-[12rem]">Briefings, Presentations and Visual reports</span>
+        <span class="text-sm px-3 py-1 rounded-full bg-ivory/10 text-ivory whitespace-nowrap">Proficient</span>
+      </li>
+      <li class="py-5 border-b border-rule flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span class="font-serif text-2xl w-40">Language</span>
+        <span class="text-muted flex-1 min-w-[12rem]">Bangla, English and Japanese</span>
+        <span class="text-sm px-3 py-1 rounded-full bg-ivory/10 text-ivory whitespace-nowrap">Proficient</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="border-t border-rule bg-panel">
+  <div class="max-w-6xl mx-auto px-5 py-16 md:py-24">
+    <div class="reveal mb-10">
+      <p class="text-steel font-semibold mb-3">Projects</p>
+      <h2 class="font-serif text-4xl md:text-5xl">Selected work</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5">
+      <article class="reveal rounded-2xl border border-rule bg-ground p-7 flex flex-col">
+        <p class="text-steel text-sm font-semibold mb-3">Web development</p>
+        <h3 class="font-serif text-3xl mb-3">Personal portfolio</h3>
+        <p class="text-muted mb-6">A responsive, formal portfolio site built from scratch with HTML and Tailwind CSS.</p>
+        <div class="mt-auto flex flex-wrap gap-2 text-sm">
+          <span class="px-3 py-1 rounded-full border border-rule">HTML</span>
+          <span class="px-3 py-1 rounded-full border border-rule">Tailwind CSS</span>
+          <span class="px-3 py-1 rounded-full border border-rule">JavaScript</span>
+        </div>
+      </article>
+      <article class="reveal rounded-2xl border border-dashed border-rule p-7 flex flex-col justify-center">
+        <h3 class="font-serif text-3xl mb-3 text-muted">More coming soon</h3>
+        <p class="text-muted">Python tools and civil engineering projects from my coursework will be added as they're completed.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="border-t border-rule">
+  <div class="max-w-6xl mx-auto px-5 py-16 md:py-24">
+    <div class="reveal frame rounded-3xl border border-rule p-8 md:p-14 grid md:grid-cols-2 gap-10 items-center">
+      <div>
+        <h2 class="font-serif text-4xl md:text-[52px] leading-[1.05] mb-4">Let's work together.</h2>
+        <p class="text-muted text-lg max-w-[40ch]">Open to internships, engineering projects and roles where leadership, logistics and technical work meet.</p>
+      </div>
+      <dl class="space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3 pb-5 border-b border-rule">
+          <div>
+            <dt class="text-muted text-sm">Email</dt>
+            <dd><a id="email" href="mailto:fahimsami91@gmail.com" class="text-lg hover:text-steel break-all">fahimsami91@gmail.com</a></dd>
+          </div>
+          <button id="copyBtn" type="button" class="h-11 px-5 rounded-full border border-ivory/30 text-sm font-semibold hover:bg-ivory hover:text-ground transition">Copy email</button>
+        </div>
+        <div class="pb-5 border-b border-rule">
+          <dt class="text-muted text-sm">Phone</dt>
+          <dd class="text-lg whitespace-nowrap">+880 1625-561478</dd>
+        </div>
+        <div class="pb-5 border-b border-rule">
+          <dt class="text-muted text-sm">LinkedIn</dt>
+          <dd><a href="https://www.linkedin.com/" class="text-lg hover:text-steel">linkedin.com/in/your-profile</a></dd>
+        </div>
+        <div>
+          <dt class="text-muted text-sm">Location</dt>
+          <dd class="text-lg">Dhaka, Bangladesh</dd>
+        </div>
+        <p class="text-xs text-muted/80">Contact details are placeholders.</p>
+      </dl>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="border-t border-rule">
+  <div class="max-w-6xl mx-auto px-5 py-7 flex flex-wrap justify-between gap-2 text-sm text-muted">
+    <p>© <span id="yr">2026</span> Md Fahim Al Azad</p>
+    <p>Built with HTML &amp; Tailwind CSS</p>
+  </div>
+</footer>
+
+<script>
+{
+  // Reveal on scroll
+  const els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    els.forEach(el => io.observe(el));
+  } else {
+    els.forEach(el => el.classList.add('in'));
+  }
+
+  // Copy email
+  const btn = document.getElementById('copyBtn');
+  const email = document.getElementById('email');
+  if (btn && email) {
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(email.textContent.trim());
+        btn.textContent = 'Copied';
+      } catch (e) {
+        btn.textContent = 'Select & copy';
+      }
+      setTimeout(() => { btn.textContent = 'Copy email'; }, 1800);
+    });
+  }
+
+  const yr = document.getElementById('yr');
+  if (yr) yr.textContent = new Date().getFullYear();
+}
+</script>
+</body>
+</html>
