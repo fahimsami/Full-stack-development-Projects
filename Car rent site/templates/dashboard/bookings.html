@@ -1,0 +1,12 @@
+{% extends "dashboard/base.html" %}
+{% block dash_content %}
+<h1 class="text-2xl font-bold mb-4">Bookings</h1>
+<div class="flex gap-2 overflow-x-auto whitespace-nowrap pb-2 mb-4">
+  {% for value, label in filters %}
+  <a href="?status={{ value }}" class="px-3 py-1.5 rounded-full text-sm border {% if value == current %}bg-indigo-600 border-indigo-600 text-white{% else %}bg-white border-slate-300 text-slate-700 hover:bg-slate-100{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+<div class="space-y-2">
+  {% for b in bookings %}{% include "dashboard/_booking_row.html" with b=b %}{% empty %}<p class="text-slate-500">No bookings here.</p>{% endfor %}
+</div>
+{% endblock %}

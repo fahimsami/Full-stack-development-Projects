@@ -1,0 +1,19 @@
+{% extends "dashboard/base.html" %}
+{% load money %}
+{% block dash_content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-bold">Cars</h1>
+  <a href="{% url 'dash_car_add' %}" class="rounded-md bg-indigo-600 px-4 py-2 text-white font-medium hover:bg-indigo-700">Add car</a>
+</div>
+<div class="space-y-2">
+  {% for c in cars %}
+  <a href="{% url 'dash_car_edit' c.pk %}" class="flex items-center gap-3 bg-white rounded-lg border border-slate-200 p-3 hover:border-indigo-300">
+    {% if c.main_image %}<img src="{{ c.main_image.url }}" alt="" class="h-14 w-20 object-cover rounded">{% else %}<div class="h-14 w-20 rounded bg-slate-200"></div>{% endif %}
+    <div class="min-w-0 flex-1">
+      <p class="font-semibold">{{ c.name }} {% if not c.is_active %}<span class="ml-1 rounded-full bg-slate-200 px-2 py-0.5 text-xs">Hidden</span>{% endif %}</p>
+      <p class="text-sm text-slate-600">{{ c.hourly_rate|taka }}/hour &middot; {{ c.daily_rate|taka }}/day</p>
+    </div>
+  </a>
+  {% empty %}<p class="text-slate-500">No cars yet.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "dashboard/base.html" %}
+{% block dash_content %}
+<a href="{% url 'dash_cars' %}" class="text-sm text-indigo-600 hover:underline">&larr; All cars</a>
+<h1 class="text-2xl font-bold mt-2 mb-4">{% if car %}Edit {{ car.name }}{% else %}Add a car{% endif %}</h1>
+
+<form method="post" enctype="multipart/form-data" class="bg-white rounded-lg border border-slate-200 p-4 space-y-4 max-w-2xl">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% include "dashboard/_form_field.html" %}
+    {% if field.name == 'main_image' and car and car.main_image %}<img src="{{ car.main_image.url }}" alt="" class="h-24 rounded">{% endif %}
+  {% endfor %}
+  <button class="w-full sm:w-auto rounded-md bg-indigo-600 px-6 py-3 text-white font-medium hover:bg-indigo-700">Save car</button>
+</form>
+
+{% if car %}
+<h2 class="text-lg font-semibold mt-8 mb-2">Extra photos</h2>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3 max-w-2xl">
+  {% for im in images %}
+  <div class="bg-white rounded-lg border border-slate-200 p-2">
+    <img src="{{ im.image.url }}" alt="" class="w-full h-28 object-cover rounded">
+    <form method="post" action="{% url 'dash_car_image_delete' car.pk im.pk %}" onsubmit="return confirm('Remove this photo?');" class="mt-2">{% csrf_token %}
+      <button class="w-full rounded-md border border-red-300 px-3 py-2 text-sm text-red-700 hover:bg-red-50">Delete photo</button>
+    </form>
+  </div>
+  {% empty %}<p class="text-sm text-slate-500 col-span-full">No extra photos yet. Use "Add more photos" above.</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

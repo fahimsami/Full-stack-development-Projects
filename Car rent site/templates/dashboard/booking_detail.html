@@ -1,0 +1,65 @@
+{% extends "dashboard/base.html" %}
+{% load money %}
+{% block dash_content %}
+<a href="{% url 'dash_bookings' %}" class="text-sm text-indigo-600 hover:underline">&larr; All bookings</a>
+<div class="flex items-center gap-3 mt-2 mb-4">
+  <h1 class="text-2xl font-bold">{{ booking.code }}</h1>
+  {% include "bookings/_status.html" %}
+</div>
+
+<div class="grid gap-4 md:grid-cols-2">
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <h2 class="font-semibold mb-2">Customer</h2>
+    <p>{{ customer_name }}</p>
+    {% if customer_phone %}<p><a href="tel:{{ customer_phone }}" class="text-indigo-600">{{ customer_phone }}</a></p>{% endif %}
+    {% if booking.customer.email %}<p class="text-sm text-slate-600 break-all">{{ booking.customer.email }}</p>{% endif %}
+  </div>
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <h2 class="font-semibold mb-2">Trip</h2>
+    <p>{{ booking.car.name }}</p>
+    <p class="text-sm text-slate-600">{{ booking.start|date:"j M Y, H:i" }} to {{ booking.end|date:"j M Y, H:i" }}</p>
+    {% if booking.pickup_location %}<p class="text-sm">Pickup: {{ booking.pickup_location }}</p>{% endif %}
+    {% if booking.destination %}<p class="text-sm">Destination: {{ booking.destination }}</p>{% endif %}
+    {% if booking.trip_note %}<p class="text-sm text-slate-600">Note: {{ booking.trip_note }}</p>{% endif %}
+    <p class="text-sm">Driver food: {% if booking.driver_food_by_customer %}customer provides{% else %}included in price{% endif %}</p>
+  </div>
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <h2 class="font-semibold mb-2">Price</h2>
+    <dl class="text-sm space-y-1">
+      <div class="flex justify-between"><dt>Rent</dt><dd>{{ booking.rent|taka }}</dd></div>
+      <div class="flex justify-between"><dt>Driver food</dt><dd>{{ booking.driver_food|taka }}</dd></div>
+      <div class="flex justify-between font-semibold border-t pt-1"><dt>Total</dt><dd>{{ booking.total|taka }}</dd></div>
+      <div class="flex justify-between"><dt>Advance (online)</dt><dd>{{ booking.advance|taka }}</dd></div>
+      <div class="flex justify-between"><dt>Rest to collect</dt><dd>{{ booking.due_later|taka }}</dd></div>
+      <div class="flex justify-between"><dt>Rest collected?</dt><dd>{% if booking.rest_collected %}Yes{% else %}No{% endif %}</dd></div>
+    </dl>
+  </div>
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <h2 class="font-semibold mb-2">Payments</h2>
+    {% for p in payments %}
+    <div class="text-sm border-b last:border-0 py-2">
+      <p class="font-mono break-all">{{ p.tran_id }}</p>
+      <p>{{ p.amount|taka }} &middot; {{ p.get_status_display }}{% if p.paid_at %} &middot; {{ p.paid_at|date:"j M Y, H:i" }}{% endif %}</p>
+    </div>
+    {% empty %}<p class="text-sm text-slate-500">No payments yet.</p>{% endfor %}
+  </div>
+</div>
+
+<div class="mt-6 flex flex-col sm:flex-row gap-3">
+  {% if can_complete %}
+  <form method="post" action="{% url 'dash_booking_action' booking.pk 'complete' %}">{% csrf_token %}
+    <button class="w-full sm:w-auto rounded-md bg-green-600 px-4 py-3 text-white font-medium hover:bg-green-700">Mark completed</button>
+  </form>
+  {% endif %}
+  {% if can_collect %}
+  <form method="post" action="{% url 'dash_booking_action' booking.pk 'rest_collected' %}">{% csrf_token %}
+    <button class="w-full sm:w-auto rounded-md bg-indigo-600 px-4 py-3 text-white font-medium hover:bg-indigo-700">Mark rest amount collected</button>
+  </form>
+  {% endif %}
+  {% if can_cancel %}
+  <form method="post" action="{% url 'dash_booking_action' booking.pk 'cancel' %}" onsubmit="return confirm('Cancel this booking? The car becomes available again.');">{% csrf_token %}
+    <button class="w-full sm:w-auto rounded-md bg-red-600 px-4 py-3 text-white font-medium hover:bg-red-700">Cancel booking</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

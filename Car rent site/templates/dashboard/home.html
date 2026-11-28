@@ -1,0 +1,44 @@
+{% extends "dashboard/base.html" %}
+{% load money %}
+{% block dash_content %}
+<h1 class="text-2xl font-bold mb-4">Overview</h1>
+
+{% if refunds %}
+<div class="mb-6 rounded-lg border border-red-300 bg-red-50 p-4">
+  <h2 class="font-semibold text-red-800">Needs refund ({{ refunds|length }})</h2>
+  <p class="text-sm text-red-700 mb-3">These customers paid but the car was no longer available. Refund them, then cancel the booking.</p>
+  <div class="space-y-2">
+    {% for b in refunds %}{% include "dashboard/_booking_row.html" with b=b %}{% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <p class="text-sm text-slate-500">Today's bookings</p>
+    <p class="text-3xl font-bold">{{ today|length }}</p>
+  </div>
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <p class="text-sm text-slate-500">Next 7 days</p>
+    <p class="text-3xl font-bold">{{ upcoming|length }}</p>
+  </div>
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <p class="text-sm text-slate-500">Waiting for payment</p>
+    <p class="text-3xl font-bold">{{ pending_count }}</p>
+  </div>
+  <div class="bg-white rounded-lg border border-slate-200 p-4">
+    <p class="text-sm text-slate-500">Advance received, {{ month_label }}</p>
+    <p class="text-2xl font-bold">{{ advance_month|taka }}</p>
+  </div>
+</div>
+
+<h2 class="text-lg font-semibold mb-2">Today</h2>
+<div class="space-y-2 mb-8">
+  {% for b in today %}{% include "dashboard/_booking_row.html" with b=b %}{% empty %}<p class="text-slate-500 text-sm">No bookings today.</p>{% endfor %}
+</div>
+
+<h2 class="text-lg font-semibold mb-2">Upcoming (next 7 days)</h2>
+<div class="space-y-2">
+  {% for b in upcoming %}{% include "dashboard/_booking_row.html" with b=b %}{% empty %}<p class="text-slate-500 text-sm">Nothing booked in the next 7 days.</p>{% endfor %}
+</div>
+{% endblock %}

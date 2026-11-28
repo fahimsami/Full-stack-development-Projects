@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - {{ site.business_name }}{% endblock %}
+{% block content %}
+<div class="md:flex md:gap-8">
+  <aside class="md:w-56 md:shrink-0 mb-6 md:mb-0">
+    <nav class="flex md:flex-col gap-1 overflow-x-auto whitespace-nowrap -mx-4 px-4 md:mx-0 md:px-0 pb-2 md:pb-0" aria-label="Dashboard">
+      {% with n=nav %}
+      <a href="{% url 'dash_home' %}" class="px-3 py-2 rounded-md text-sm font-medium {% if n == 'home' %}bg-indigo-600 text-white{% else %}text-slate-700 bg-white md:bg-transparent border border-slate-200 md:border-0 hover:bg-slate-100{% endif %}">Overview</a>
+      <a href="{% url 'dash_bookings' %}" class="px-3 py-2 rounded-md text-sm font-medium {% if n == 'bookings' %}bg-indigo-600 text-white{% else %}text-slate-700 bg-white md:bg-transparent border border-slate-200 md:border-0 hover:bg-slate-100{% endif %}">Bookings</a>
+      <a href="{% url 'dash_cars' %}" class="px-3 py-2 rounded-md text-sm font-medium {% if n == 'cars' %}bg-indigo-600 text-white{% else %}text-slate-700 bg-white md:bg-transparent border border-slate-200 md:border-0 hover:bg-slate-100{% endif %}">Cars</a>
+      <a href="{% url 'dash_blocks' %}" class="px-3 py-2 rounded-md text-sm font-medium {% if n == 'blocks' %}bg-indigo-600 text-white{% else %}text-slate-700 bg-white md:bg-transparent border border-slate-200 md:border-0 hover:bg-slate-100{% endif %}">Blocked dates</a>
+      <a href="{% url 'dash_settings' %}" class="px-3 py-2 rounded-md text-sm font-medium {% if n == 'settings' %}bg-indigo-600 text-white{% else %}text-slate-700 bg-white md:bg-transparent border border-slate-200 md:border-0 hover:bg-slate-100{% endif %}">Settings</a>
+      {% endwith %}
+    </nav>
+  </aside>
+  <section class="flex-1 min-w-0">
+    {% block dash_content %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

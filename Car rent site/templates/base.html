@@ -17,6 +17,7 @@
         {% block nav_links %}
         <a href="{% url 'home' %}#cars" class="py-1 text-slate-600 hover:text-indigo-600">Cars</a>
         {% if user.is_authenticated %}
+        {% if user.is_staff %}<a href="{% url 'dash_home' %}" class="py-1 font-medium text-indigo-600 hover:underline">Dashboard</a>{% endif %}
         <a href="{% url 'my_bookings' %}" class="py-1 text-slate-600 hover:text-indigo-600">My bookings</a>
         <span class="py-1 text-slate-800 font-medium">{{ user.first_name|default:user.username }}</span>
         <form method="post" action="{% url 'logout' %}" class="m-0">
