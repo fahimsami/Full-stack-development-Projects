@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}{{ site.business_name }} - Car rental{% endblock %}
+{% block content %}
+<section class="text-center py-12">
+  <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900">{{ site.business_name }}</h1>
+  <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">{% if site.about %}{{ site.about }}{% else %}Rent a car for the hours or days you need, with or without a driver.{% endif %}</p>
+</section>
+{% endblock %}
