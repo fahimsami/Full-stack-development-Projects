@@ -107,3 +107,25 @@ def test_user_admin_has_profile_inline(admin_client):
     user = User.objects.get(is_superuser=True)
     resp = admin_client.get(reverse("admin:auth_user_change", args=[user.pk]))
     assert "profile-0-phone" in resp.content.decode()
+
+
+@pytest.mark.django_db
+def test_signup_phone_rejects_non_ascii_digits(client):
+    resp = client.post(reverse("signup"), payload(phone="০১৭১২৩৪৫৬৭৮"))
+    assert resp.status_code == 200
+    assert "phone" in resp.context["form"].errors
+    assert not User.objects.exists()
+
+
+@pytest.mark.django_db
+def test_signup_race_on_email_rerenders_form_not_500(client, monkeypatch):
+    from django.db import IntegrityError
+
+    def boom(*args, **kwargs):
+        raise IntegrityError("UNIQUE constraint failed: auth_user.username")
+
+    monkeypatch.setattr(User.objects, "create_user", boom)
+    resp = client.post(reverse("signup"), payload())
+    assert resp.status_code == 200
+    assert "email" in resp.context["form"].errors
+    assert "_auth_user_id" not in client.session

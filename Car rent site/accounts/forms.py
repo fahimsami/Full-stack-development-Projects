@@ -5,7 +5,7 @@ from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.models import User
 
-PHONE_RE = re.compile(r"^01[3-9]\d{8}$")
+PHONE_RE = re.compile(r"^01[3-9][0-9]{8}$")
 INPUT_CLASS = (
     "w-full rounded-md border border-slate-300 px-3 py-2 text-base "
     "focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -83,7 +83,14 @@ class SignupForm(forms.Form):
                 self.add_error("password2", "The two passwords do not match.")
             else:
                 try:
-                    password_validation.validate_password(p1)
+                    password_validation.validate_password(
+                        p1,
+                        User(
+                            username=cleaned.get("email", ""),
+                            email=cleaned.get("email", ""),
+                            first_name=cleaned.get("full_name", ""),
+                        ),
+                    )
                 except forms.ValidationError as e:
                     self.add_error("password1", e)
         return cleaned
